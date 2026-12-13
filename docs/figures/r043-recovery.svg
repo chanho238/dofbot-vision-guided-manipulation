@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="350" viewBox="0 0 1240 350" role="img" aria-labelledby="ttl dsc">
+<title id="ttl">R043 자동 시험에서 종이팩을 다시 잡기까지</title>
+<desc id="dsc">세 번째 시도에서 종이팩 모서리를 잡았지만 팩이 남았다. 야쿠르트, 과자봉지, 종이공을 먼저 처리한 뒤 일곱 번째 시도에서 양옆을 잡았다. 카메라가 원래 위치가 빈 것을 확인했다.</desc>
+<rect width="1240" height="350" fill="#f1f5f9" rx="14"/>
+<g font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" font-weight="bold" fill="#1b3044">
+<text x="34" y="49" font-size="23" fill="#435b71">R043  /  집기 순서</text>
+<path d="M452 79V53Q452 38 468 38H1108Q1124 38 1124 53V72" stroke="#1d6e69" stroke-width="3" fill="none"/>
+<path d="M1114 63 1124 80 1134 63" fill="#1d6e69"/>
+<rect x="617" y="14" width="342" height="48" fill="#f1f5f9"/>
+<text x="788" y="47" text-anchor="middle" fill="#175e59" font-size="25">다른 물체 처리 후 재시도</text>
+<path d="M104 152H1136" stroke="#90a6ba" stroke-width="3"/>
+<g transform="translate(116 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-29-19h58L20 24h-40Z" fill="#c5def9"/><rect x="-33" y="-26" width="66" height="9" rx="3" fill="#fff"/><path d="M-22-5h44M-21 10h42"/></g>
+<text y="61" font-size="23">요거트 컵</text>
+</g>
+<g transform="translate(284 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-17-10V-25Q-17-39-5-28L0-17 9-29Q20-36 19-21L16-10 30 16 24 26-6 29-30 21-26 4Z" fill="#ccece3"/><path d="M-17-10 3-8 16-10M-9-7-15 9M9-8 14 13"/></g>
+<text y="61" font-size="23">비닐봉지</text>
+</g>
+<g transform="translate(452 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff3e8" stroke="#c55214" stroke-width="3"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><g transform="rotate(-18)"><rect x="-28" y="-18" width="56" height="36" rx="3" fill="#ffdfab"/><path d="M-19-18V18M19-18V18M-10-6H10M-10 3H5"/></g></g>
+<text y="61" font-size="23">종이팩</text>
+</g>
+<g transform="translate(620 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-13-24Q-23-17-16-7L-13 0-20 19Q-22 28-12 28H12Q22 28 20 19L13 0 16-7Q23-17 13-24Z" fill="#e2e7f6"/><rect x="-16" y="-30" width="32" height="8" rx="2" fill="#a0bfe6"/><path d="M-13 0H13M-16 9H16"/></g>
+<text y="61" font-size="23">야쿠르트</text>
+</g>
+<g transform="translate(788 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-24-28H24L21-17 28 8 24 24 26 30H-26L-24 21-28 0-20-17Z" fill="#ccece3"/><path d="M-21-20H21M-23 22H23"/><ellipse rx="14" ry="9" fill="#f5fbff" transform="rotate(-25)"/></g>
+<text y="61" font-size="23">과자봉지</text>
+</g>
+<g transform="translate(956 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-29-9-17-24 5-26 24-14 29 4 18 23-5 27-26 17Z" fill="#f8e8cf"/><path d="M-29-9-11-6 1 8 18 23M5-26-3-16 8-5 24-14M-5 27-9 14 1 8 9-4"/></g>
+<text y="61" font-size="23">종이공</text>
+</g>
+<g transform="translate(1124 152)" text-anchor="middle">
+<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#ddf5eb" stroke="#177363" stroke-width="3"/>
+<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><g transform="rotate(-18)"><rect x="-28" y="-18" width="56" height="36" rx="3" fill="#ffdfab"/><path d="M-19-18V18M19-18V18M-10-6H10M-10 3H5"/></g></g>
+<text y="61" font-size="23">종이팩</text>
+</g>
+<g text-anchor="middle">
+  <g fill="#a6400c"><text x="452" y="279" font-size="26">모서리 집기</text><text x="452" y="318" font-size="24" font-weight="normal">제자리에 남음</text></g>
+  <g fill="#126253"><text x="1124" y="279" font-size="26">양옆 잡기</text><text x="1124" y="318" font-size="24" font-weight="normal">원래 자리 비움</text></g>
+</g></g></svg>
