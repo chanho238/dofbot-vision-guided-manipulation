@@ -55,7 +55,7 @@ def count(items):
                 pct=ratio(k,n), wilson95=wilson(k,n))
 
 
-def audit():
+def audit(out=None):
     raw = rows('attempts')
     if len({x['attempt'] for x in raw}) != len(raw):
         raise ValueError('Duplicate attempt ID')
@@ -64,6 +64,9 @@ def audit():
     december = [x for x in kept if x['day'].startswith('2026-12')]
     auto = [x for x in december if x['mode']=='auto']
     selected = [x for x in auto if x['place']=='bin']
+    if out is not None:
+        from breakdown import derive, write_tables
+        write_tables(out, derive(raw, rows("attempt_details"), selected))
     flow = dict(raw=len(raw), simulated=len(raw)-len(real), stopped=len(real)-len(kept),
                 development=len(kept), december=len(december), auto=len(auto),
                 point=sum(x['place']=='point' for x in auto), evaluated=len(selected))
@@ -102,13 +105,13 @@ def audit():
 
 
 def figures(data):
-    from plots import overview, commands
-    return {'overview.svg':overview(data), 'commands.svg':commands(rows('carton_commands'))}
+    from plots import overview, commands, comparisons
+    return {'comparisons.svg':comparisons(rows('reported_comparisons')), 'overview.svg':overview(data), 'commands.svg':commands(rows('carton_commands'))}
 
 
 def rebuild(out):
-    data = audit()
     out.mkdir(exist_ok=True,parents=True)
+    data = audit(out)
     (out/'summary.json').write_bytes((json.dumps(data,indent=2,ensure_ascii=False)+'\n').encode())
     for key in ('object','task','cell','development_by_day'):
         table = data[key]

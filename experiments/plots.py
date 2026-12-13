@@ -91,3 +91,27 @@ def commands(records):
         c.text(x+393,306,'100%',14,SUB,400,'end')
     c.text(500,334,'Time normalized within each demonstration',16,SUB,400,'middle')
     return c.end()
+
+
+def comparisons(source):
+    """Plot separately reported experiments, with a common zero origin."""
+    d = {(r['experiment'],r['condition']):float(r['mae_deg']) for r in source}
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="300" viewBox="0 0 1050 300">',
+             '<title>Reported input ablation and demonstration count experiments</title>',
+             '<rect width="1050" height="300" fill="#f6f9fc" rx="14"/>',
+             '<g font-family="Arial, Helvetica, sans-serif" fill="#153348">']
+    for x, group, label, series in [
+        (26,'input','Which inputs matter?', [('joints_only','Joints only'), ('rgb_joints','RGB + joints'), ('rgb_masked_at_eval','RGB masked¹')]),
+        (547,'demo_count','How many demonstrations?', [('2','2 demos'),('6','6 demos'),('10','10 demos')])]:
+        parts.append(f'<text x="{x}" y="40" font-size="22" font-weight="bold">{label}</text>')
+        parts.append(f'<text x="{x}" y="70" font-size="16">MAE in degrees · lower is better</text>')
+        for i,(key,desc) in enumerate(series):
+            v=d[group,key]
+            y=110+43*i
+            color='#007568' if (group,key) in {('input','joints_only'),('demo_count','10')} else '#456988'
+            parts.append(f'<text x="{x}" y="{y+6}" font-size="17">{desc}</text>')
+            parts.append(f'<rect x="{x+135}" y="{y-10}" width="{v*91:.1f}" height="20" rx="3" fill="{color}"/>')
+            parts.append(f'<text x="{x+145+v*91:.1f}" y="{y+6}" font-size="17" font-weight="bold">{v:.2f}°</text>')
+    parts.append('<path d="M519 30V216 M26 232H1024" stroke="#c9d6df"/>')
+    parts.append('<text x="26" y="267" font-size="16">¹ Masked at evaluation only. Panels show separate experiments transcribed from the project report.</text></g></svg>')
+    return ''.join(parts)+'\n'

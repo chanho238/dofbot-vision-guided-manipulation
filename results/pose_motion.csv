@@ -1,0 +1,13 @@
+object,pose,attempts,motion,included_in_ten
+black_bag,any,1,1,0
+carton,narrow,15,15,1
+carton,standing,3,3,0
+carton,wide,74,72,1
+paper_ball,any,63,63,1
+snack_wrapper,any,38,37,1
+vinyl_bag,any,49,49,1
+yakult,lying,22,17,1
+yakult,standing,50,40,1
+yogurt_cup,inverted,38,38,1
+yogurt_cup,lying,12,12,1
+yogurt_cup,upright,18,18,1

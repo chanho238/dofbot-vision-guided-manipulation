@@ -4,7 +4,7 @@ import csv
 import json
 import math
 from pathlib import Path
-from statistics import median
+from statistics import median, mean, stdev
 
 from summarize_results import ROOT, ratio, split, wilson
 
@@ -46,21 +46,41 @@ def policy(rows):
     for r in rows:
         check(r['position'] in POSITIONS and r['repeat'] in '1 2 3 4 5'.split()
               and r['assigned'] in METHODS, r)
-        if not any(r[f] for f in ('executed', 'model', 'lifted', 'placed', 'elapsed_s')):
+        if not any(r.get(f) for f in ('executed', 'model', 'lifted', 'placed', 'elapsed_s', 'lift_cmd_s', 'act_ran')):
             continue
         check(r['executed'] in (*METHODS, 'failed'), r)
         check(r['assigned'] == 'full_ik' or bool(r['model']), r)
         check(bit(r, 'placed') <= bit(r, 'lifted'), r)
         check(r['executed'] != 'failed' or r['lifted'] == '0', r)
-        if r['elapsed_s']:
-            t = float(r['elapsed_s'])
-            check(math.isfinite(t) and t > 0, r)
+        for field in ('elapsed_s', 'lift_cmd_s'):
+            if r.get(field):
+                t = float(r[field])
+                check(math.isfinite(t) and t > 0, r)
+        if r.get('lift_cmd_s') and r['elapsed_s']:
+            check(float(r['lift_cmd_s']) <= float(r['elapsed_s']), r)
+        if r.get('act_ran'):
+            ran = bit(r,'act_ran')
+            check(r['executed'] not in ('act_lite','hybrid') or ran==1, r)
+        check(r['executed'] in (r['assigned'], 'full_ik', 'failed'), r)
         completed.append(r)
 
     def group(items):
         n = len(items)
         times = [float(x['elapsed_s']) for x in items if x['elapsed_s']]
-        return dict(lift=rate(sum(bit(x,'lifted') for x in items), n),
+        matched = [x for x in items if x['executed']==x['assigned']]
+        fallback = [x for x in items if x['assigned']!='full_ik' and x['executed']=='full_ik']
+        command = [float(x['lift_cmd_s']) for x in matched if x.get('lift_cmd_s')]
+        return dict(policy_lift=rate(sum(bit(x,'lifted') for x in matched), n),
+                    policy_placement=rate(sum(bit(x,'placed') for x in matched), n),
+                    switched_to_ik=len(fallback), switched_lift=sum(bit(x,'lifted') for x in fallback),
+                    switched_placement=sum(bit(x,'placed') for x in fallback),
+                    execution_failed=sum(x['executed']=='failed' for x in items),
+                    act_ran=sum(x.get('act_ran')=='1' for x in items),
+                    act_ran_recorded=sum(x.get('act_ran') in ('0','1') for x in items),
+                    lift_cmd_n=len(command),
+                    lift_cmd_mean_s=round(mean(command),3) if command else None,
+                    lift_cmd_sd_s=round(stdev(command),3) if len(command)>1 else None,
+                    lift=rate(sum(bit(x,'lifted') for x in items), n),
                     placement=rate(sum(bit(x,'placed') for x in items), n),
                     changed_or_failed=sum(x['executed'] != x['assigned'] for x in items),
                     measured=len(times), median_s=median(times) if times else None)

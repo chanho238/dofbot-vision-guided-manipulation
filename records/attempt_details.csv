@@ -1,0 +1,601 @@
+attempt,pose,plan,motion_failure
+1,,,도달 불가
+2,,,도달 불가
+3,,,집기 실패(빈손)
+4,,,집기 실패(빈손)
+5,,,
+6,,,못 집음(위 카메라 확인)
+7,,,못 집음(위 카메라 확인)
+8,,,못 집음(위 카메라 확인)
+9,,,못 집음(위 카메라 확인)
+10,,,못 집음(위 카메라 확인)
+11,,,놓기 실패(이동)
+12,,,집는 높이 도달 불가
+13,,,도달 불가
+14,,,도달 불가
+15,,,도달 불가
+16,,,
+17,,,못 집음(위 카메라 확인)
+18,,,놓기 실패(이동)
+19,,,못 집음(위 카메라 확인)
+20,,,내려가다 충돌
+21,,,내려가다 충돌
+43,,,옮기다 떨어뜨림
+44,,,놓기 실패(이동)
+45,,,못 집음(위 카메라 확인)
+46,,,못 집음(위 카메라 확인)
+47,,,도달 불가
+48,,,못 집음(위 카메라 확인)
+49,,,집기 실패(빈손)
+50,,,집기 실패(빈손)
+51,,,
+52,,,못 집음(위 카메라 확인)
+53,,,못 집음(위 카메라 확인)
+54,,,
+55,,,못 집음(위 카메라 확인)
+56,,,못 집음(위 카메라 확인)
+57,,,놓기 실패(이동)
+58,,,
+59,,,못 집음(위 카메라 확인)
+60,,,못 집음(위 카메라 확인)
+61,,,
+62,,,못 집음(위 카메라 확인)
+63,,,놓기 실패(이동)
+64,,,옮기다 떨어뜨림
+65,,,못 집음(위 카메라 확인)
+66,,,놓기 실패(이동)
+67,,,집기 실패(빈손)
+68,,,집기 실패(빈손)
+69,,,못 집음(위 카메라 확인)
+71,,,못 집음(위 카메라 확인)
+72,,,못 집음(위 카메라 확인)
+73,,,옮기다 떨어뜨림
+74,,,못 집음(위 카메라 확인)
+75,,,내려가다 충돌
+76,,,내려가다 충돌
+77,,,옮기다 떨어뜨림
+78,,,도달 불가
+79,,,집기 실패(빈손)
+80,,,옮기다 떨어뜨림
+81,,,옮기다 떨어뜨림
+82,,,내려가다 충돌
+83,,,옮기다 떨어뜨림
+84,,,놓기 실패(이동)
+85,,,놓기 실패(이동)
+86,,,놓기 실패(이동)
+87,,,옮기다 떨어뜨림
+88,,,놓기 실패(이동)
+89,,,못 집음(위 카메라 확인)
+90,,,
+91,,,못 집음(위 카메라 확인)
+92,,,내려가다 충돌
+93,,,놓기 실패(이동)
+94,,,
+95,,,못 집음(위 카메라 확인)
+96,,,못 집음(위 카메라 확인)
+97,,,못 집음(위 카메라 확인)
+98,,,옮기다 떨어뜨림
+99,,,집기 실패(빈손)
+100,,,
+101,,,못 집음(위 카메라 확인)
+102,,,도달 불가
+103,,,놓기 실패(이동)
+104,,,못 집음(위 카메라 확인)
+105,,,못 집음(위 카메라 확인)
+106,,,못 집음(위 카메라 확인)
+107,,,놓기 실패(이동)
+108,,,못 집음(위 카메라 확인)
+109,,,내려가다 충돌
+110,,,내려가다 충돌
+111,,,못 집음(위 카메라 확인)
+112,,,내려가다 충돌
+113,,,집기 실패(빈손)
+114,,,집기 실패(빈손)
+115,,,집기 실패(빈손)
+116,,,집기 실패(빈손)
+117,,,집기 실패(빈손)
+118,,,집기 실패(빈손)
+119,,,집기 실패(빈손)
+120,,,집기 실패(빈손)
+121,,,집기 실패(빈손)
+122,,,집기 실패(빈손)
+123,,,집기 실패(빈손)
+124,,,집기 실패(빈손)
+125,,,집기 실패(빈손)
+126,,,내려가다 충돌
+127,,,
+128,,,옮기다 떨어뜨림
+129,,,도달 불가
+130,,,옮기다 떨어뜨림
+131,,,옮기다 떨어뜨림
+132,,,옮기다 떨어뜨림
+133,,,
+134,,,옮기다 떨어뜨림
+136,,,옮기다 떨어뜨림
+137,,,집기 실패(빈손)
+138,,,
+139,,,
+140,,,집기 실패(빈손)
+141,,,집기 실패(빈손)
+142,,,집기 실패(빈손)
+143,,,집기 실패(빈손)
+144,,,
+145,,,집기 실패(빈손)
+146,,,집기 실패(빈손)
+147,,,
+148,,,
+149,,,
+150,,,집기 실패(빈손)
+151,,,집기 실패(빈손)
+152,,,집기 실패(빈손)
+153,,,
+154,,,집기 실패(빈손)
+155,,,집기 실패(빈손)
+156,,,집기 실패(빈손)
+157,,base,옮기다 떨어뜨림
+159,,base,
+160,,base,
+161,,base,옮기다 떨어뜨림
+162,,base,옮기다 떨어뜨림
+163,,base,
+164,,base,
+165,,base,옮기다 떨어뜨림
+166,,base,
+167,,tilt,
+168,,tilt,
+169,,base,도달 불가
+170,,base,도달 불가
+171,,base,옮기다 떨어뜨림
+172,,base,옮기다 떨어뜨림
+173,,base,
+174,,base,옮기다 떨어뜨림
+175,,wall,옮기다 떨어뜨림
+176,,wall,옮기다 떨어뜨림
+177,,base,
+178,,inv_body,옮기다 떨어뜨림
+179,,inv_body,옮기다 떨어뜨림
+180,,inv_body,
+181,,base,
+182,,base,옮기다 떨어뜨림
+183,,base,옮기다 떨어뜨림
+184,,base,옮기다 떨어뜨림
+185,,base,옮기다 떨어뜨림
+186,,upright,
+187,,base,도달 불가
+188,,base,
+189,,base,옮기다 떨어뜨림
+191,,base,옮기다 떨어뜨림
+192,,base,옮기다 떨어뜨림
+193,,base,옮기다 떨어뜨림
+194,,base,
+195,,base,옮기다 떨어뜨림
+196,,base,
+197,,base,
+199,,base,
+200,,base,
+201,,base,
+202,,base,
+204,,base,옮기다 떨어뜨림
+205,,base,
+206,,base,옮기다 떨어뜨림
+207,,base,
+208,,base,옮기다 떨어뜨림
+209,,base,옮기다 떨어뜨림
+210,,base,옮기다 떨어뜨림
+211,,base,옮기다 떨어뜨림
+212,,base,옮기다 떨어뜨림
+213,,base,옮기다 떨어뜨림
+214,,base,
+215,,tilt,
+216,,base,옮기다 떨어뜨림
+217,,base,
+218,,base,
+219,,tilt,옮기다 떨어뜨림
+220,,base,옮기다 떨어뜨림
+221,,wall,옮기다 떨어뜨림
+222,,base,
+223,,base,옮기다 떨어뜨림
+224,,base,옮기다 떨어뜨림
+225,,wall,옮기다 떨어뜨림
+226,,base,옮기다 떨어뜨림
+227,,base,옮기다 떨어뜨림
+228,,base,
+229,,base,
+230,,base,옮기다 떨어뜨림
+231,,base,옮기다 떨어뜨림
+232,,base,
+233,,base,
+234,,base,
+235,,base,옮기다 떨어뜨림
+236,,base,
+237,,inv_body,옮기다 떨어뜨림
+238,,base,도달 불가
+239,,base,도달 불가
+240,,inv_body,옮기다 떨어뜨림
+241,,tilt,
+242,,wall,옮기다 떨어뜨림
+243,,base,
+244,,wall,
+245,any,base,
+246,any,base,
+247,any,base,
+248,inverted,tilt,
+249,inverted,tilt,
+250,any,base,
+251,any,base,
+252,inverted,tilt,
+253,lying,upright,세워 놓기: 중간 자리 방향 못 맞춤
+254,lying,base,
+255,any,base,
+256,any,base,
+257,any,base,
+258,lying,base,
+259,any,base,
+260,any,base,
+261,any,base,
+262,any,base,
+263,lying,base,
+264,any,base,
+265,any,base,
+266,standing,tilt,
+267,any,base,
+268,standing,tilt,
+269,any,base,
+270,any,base,
+271,any,base,
+272,any,base,
+273,any,base,
+274,any,base,
+275,any,base,
+276,any,base,
+277,any,base,
+278,any,base,
+279,any,base,
+280,any,base,
+282,any,base,
+283,lying,upright,
+284,any,base,
+285,any,base,
+286,any,base,
+287,lying,base,
+288,wide,box_flat,
+289,upright,wall,
+290,wide,box_flat,옮기다 떨어뜨림
+291,any,base,
+292,standing,tilt,
+293,standing,tilt,옮기다 떨어뜨림
+294,standing,tall,
+295,standing,tall,
+296,standing,tall,옮기다 떨어뜨림
+297,standing,base,
+298,standing,base,
+299,wide,box_flat,
+300,standing,tilt,옮기다 떨어뜨림
+303,any,base,
+304,any,base,
+306,standing,tall,도달 불가
+307,standing,tilt,
+308,any,base,
+309,inverted,tilt,
+311,any,base,
+312,any,base,
+313,standing,tilt,옮기다 떨어뜨림
+314,standing,tall,옮기다 떨어뜨림
+315,standing,base,
+316,standing,tilt,
+317,standing,tilt,
+319,any,base,
+320,any,base,
+321,any,base,
+322,any,base,
+323,any,base,
+324,standing,tilt,
+325,any,base,
+326,any,base,
+327,lying,upright,
+328,inverted,tilt,
+329,any,base,
+330,any,base,
+331,wide,box_pinch,
+332,wide,box_pinch,옮기다 떨어뜨림
+333,wide,box_pinch,
+334,wide,box_pinch,
+335,wide,base,
+336,lying,base,
+337,any,base,
+338,any,base,
+339,standing,tilt,
+340,any,base,
+341,any,base,
+342,any,base,
+343,any,base,
+344,wide,box_flat,
+345,any,base,
+346,wide,box_pinch,
+347,upright,wall,
+348,any,base,
+349,any,base,
+350,any,base,
+351,standing,tilt,옮기다 떨어뜨림
+352,standing,tall,
+353,standing,tilt,
+354,any,base,
+355,inverted,tilt,
+356,any,base,
+357,any,base,
+358,any,base,
+359,any,base,
+360,inverted,tilt,
+361,any,base,
+362,wide,box_flat,
+363,any,base,
+364,standing,tilt,
+365,wide,box_flat,
+366,any,base,
+367,standing,tilt,옮기다 떨어뜨림
+368,standing,tall,
+369,standing,tilt,
+370,any,base,
+371,inverted,tilt,
+372,inverted,tilt,
+373,any,base,
+374,any,base,
+375,standing,tilt,
+376,any,base,
+378,any,base,
+379,wide,box_pinch,
+380,upright,wall,
+381,standing,tilt,
+382,standing,tilt,옮기다 떨어뜨림
+383,standing,tilt,
+384,standing,tilt,옮기다 떨어뜨림
+385,inverted,tilt,
+386,any,base,
+387,wide,box_flat,
+388,wide,base,
+389,any,base,
+390,any,base,
+391,inverted,tilt,
+392,any,base,
+393,wide,box_flat,
+394,lying,base,
+396,inverted,tilt,
+397,inverted,tilt,
+398,inverted,tilt,
+399,inverted,tilt,
+400,inverted,tilt,
+401,inverted,tilt,
+402,inverted,tilt,
+403,inverted,tilt,
+404,inverted,tilt,
+405,inverted,tilt,
+406,upright,base,
+407,inverted,tilt,
+408,inverted,wall,
+409,inverted,wall,
+410,inverted,wall,
+411,inverted,wall,
+412,inverted,wall,
+413,inverted,wall,
+414,inverted,wall,
+417,any,base,
+419,any,base,
+428,wide,box_flat,
+429,any,base,
+431,wide,box_flat,
+432,any,base,
+435,inverted,tilt,
+436,any,base,
+437,any,base,
+438,any,base,
+439,any,base,
+440,any,base,
+441,standing,tilt,
+443,upright,wall,
+444,wide,base,
+445,any,base,
+446,upright,wall,
+447,standing,tilt,
+448,any,base,
+449,any,base,
+450,any,base,
+451,any,base,
+452,any,base,
+453,any,base,
+454,upright,wall,
+455,upright,wall,
+456,upright,wall,
+458,upright,wall,
+459,wide,box_pinch,
+460,wide,box_flat,
+461,lying,upright,세워 놓기: 중간 자리 방향 못 맞춤
+462,inverted,tilt,
+463,lying,base,
+464,wide,box_flat,
+465,any,base,
+466,wide,box_flat,
+467,upright,wall,
+468,wide,box_flat,
+469,wide,box_flat,
+470,wide,box_pinch,
+471,narrow,box_flat,
+472,any,base,
+473,lying,upright,세워 놓기: 중간 자리 방향 못 맞춤
+474,any,base,
+475,wide,box_flat,
+476,any,base,
+477,any,base,
+478,any,base,
+479,any,base,
+480,standing,tilt,
+481,upright,wall,
+482,any,base,
+483,standing,tilt,
+484,lying,upright,
+485,inverted,tilt,
+486,wide,box_flat,
+487,any,base,
+488,any,base,
+489,inverted,tilt,
+490,any,base,
+491,standing,tilt,
+492,wide,box_flat,
+493,inverted,tilt,
+494,wide,box_flat,
+495,wide,box_flat,
+496,wide,box_flat,
+497,wide,box_flat,
+498,wide,box_flat,
+499,wide,box_flat,
+500,wide,box_flat,
+501,wide,box_flat,
+502,wide,box_flat,
+503,wide,box_flat,
+504,wide,box_flat,
+505,wide,box_flat,
+506,inverted,tilt,
+507,lying,base,
+508,lying,base,
+509,upright,wall,
+511,narrow,box_flat,
+512,standing,tilt,
+513,lying,base,
+514,wide,box_flat,
+515,any,base,
+516,lying,base,
+517,any,base,
+518,any,base,
+519,any,base,
+520,any,base,
+521,any,base,
+522,any,base,
+523,any,base,
+524,upright,wall,
+525,any,base,
+526,standing,base,
+527,any,base,
+528,any,base,
+529,wide,box_pinch,
+530,any,base,
+531,any,base,집는 높이 도달 불가
+532,any,base,
+533,standing,tilt,
+534,wide,box_pinch,
+535,wide,box_pinch,
+536,wide,box_pinch,
+537,wide,box_pinch,
+538,wide,box_flat,
+539,wide,base,
+540,any,base,
+541,any,base,
+542,inverted,tilt,
+543,standing,tilt,
+544,standing,tilt,
+545,standing,tilt,
+546,standing,tilt,
+548,any,base,
+549,any,base,
+550,upright,wall,
+551,wide,box_flat,
+552,any,base,
+553,any,base,
+554,standing,tilt,
+555,inverted,tilt,
+556,any,base,
+557,any,base,
+558,any,base,
+559,standing,base,
+560,any,base,
+562,lying,base,
+563,wide,box_flat,
+564,any,base,
+565,standing,tall,
+566,any,base,
+567,any,base,
+568,any,base,
+569,wide,box_flat,
+570,upright,wall,
+571,any,base,
+572,any,base,
+573,lying,upright,
+574,lying,upright,세워 놓기: 색종이 위로 이동 실패
+575,upright,wall,
+576,wide,box_pinch,
+577,any,base,
+578,any,base,
+579,any,base,
+580,wide,base,
+581,standing,base,
+582,lying,upright,
+583,lying,upright,세워 놓기: 중간 자리 방향 못 맞춤
+584,lying,upright,
+585,lying,upright,
+587,any,base,
+588,standing,tilt,
+589,lying,base,
+590,wide,base,
+591,any,base,
+592,lying,upright,
+593,wide,box_flat,
+594,lying,upright,
+595,wide,base,
+596,lying,base,
+597,wide,box_flat,
+598,lying,upright,
+599,standing,tilt,
+601,lying,base,
+602,wide,box_flat,
+603,any,base,
+604,any,base,
+605,any,base,
+606,any,base,
+607,lying,base,
+608,any,base,
+609,wide,box_pinch,
+610,lying,base,
+611,any,base,
+612,any,base,
+613,wide,box_flat,
+616,standing,task2,
+617,wide,task2,
+618,any,task2,
+619,any,task2,
+620,wide,task2,
+621,standing,task2,
+622,lying,base,
+623,any,base,
+624,lying,base,
+625,any,base,
+626,any,base,
+627,wide,box_pinch,
+629,any,base,
+630,any,base,
+631,standing,tilt,
+633,any,base,
+634,any,base,
+635,standing,tilt,
+637,inverted,tilt,
+639,upright,wall,
+640,wide,box_pinch,
+641,wide,box_pinch,
+643,wide,box_pinch,
+644,wide,box_pinch,
+645,wide,box_pinch,
+647,narrow,box_flat,
+648,narrow,box_flat,
+649,narrow,box_flat,
+650,narrow,box_flat,
+651,narrow,box_flat,
+652,narrow,box_flat,
+653,narrow,box_flat,
+654,narrow,box_flat,
+655,narrow,box_flat,
+656,narrow,box_flat,
+657,narrow,box_flat,
+658,narrow,box_flat,
+659,wide,box_pinch,
+660,narrow,box_flat,
+661,wide,box_pinch,
+662,wide,box_pinch,
+663,wide,base,
+664,wide,base,

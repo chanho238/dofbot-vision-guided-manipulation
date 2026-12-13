@@ -1,0 +1,14 @@
+run,attempt,object,pose,plan,motion,verdict
+R043,607,yogurt_cup,lying,base,1,source_empty
+R043,608,vinyl_bag,any,base,1,source_empty
+R043,609,carton,wide,box_pinch,1,remained
+R043,610,yakult,lying,base,1,source_empty
+R043,611,snack_wrapper,any,base,1,source_empty
+R043,612,paper_ball,any,base,1,source_empty
+R043,613,carton,wide,box_flat,1,source_empty
+R044,616,yakult,standing,task2,1,source_empty
+R044,617,carton,wide,task2,1,pushed
+R044,618,black_bag,any,task2,1,source_empty
+R044,619,snack_wrapper,any,task2,1,source_empty
+R044,620,carton,wide,task2,1,remained
+R044,621,carton,standing,task2,1,source_empty

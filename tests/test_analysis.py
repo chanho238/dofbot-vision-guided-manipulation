@@ -1,5 +1,5 @@
 """Offline checks using the development snapshot and isolated field examples."""
-import json
+import csv
 import sys
 import tempfile
 import unittest
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'experiments'))
 import summarize_results as audit
 import evaluate_trials as field
+from breakdown import derive
 
 
 class SnapshotTests(unittest.TestCase):
@@ -41,9 +42,28 @@ class SnapshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             audit.rebuild(Path(tmp))
             expected = ROOT/'results'
-            for name in ('summary.json','cell.csv','object.csv','task.csv',
-                         'development_by_day.csv','overview.svg','commands.svg'):
+            self.assertEqual({p.name for p in expected.iterdir()}, {p.name for p in Path(tmp).iterdir()})
+            for name in sorted(p.name for p in expected.iterdir()):
                 self.assertEqual((Path(tmp)/name).read_bytes(),(expected/name).read_bytes(),name)
+
+
+    def test_pose_and_failure_denominators(self):
+        raw = audit.rows('attempts')
+        details = audit.rows('attempt_details')
+        tables = derive(raw, details, [])
+        pose = [r for r in tables['pose_motion'][1:] if r[-1]]
+        self.assertEqual((len(pose),sum(x[2] for x in pose)), (10,379))
+        self.assertEqual(sum(x[1] for x in tables['motion_failures'][1:]),181)
+        with self.assertRaises(ValueError):
+            derive(raw,details+[details[0]],[])
+
+    def test_plan_partition(self):
+        with (ROOT/'results/plan_outcomes.csv').open(encoding='utf-8') as f:
+            rows=list(csv.DictReader(f))
+        self.assertEqual([sum(int(r[k]) for r in rows) for k in
+                         ('attempts','motion','rejected','missing','accepted')],[282,266,90,9,167])
+        for r in rows:
+            self.assertEqual(int(r['motion']),sum(int(r[k]) for k in ('rejected','missing','accepted')))
 
 
 class FieldTests(unittest.TestCase):
@@ -70,6 +90,19 @@ class FieldTests(unittest.TestCase):
             field.policy([dict(row,lifted='0')])
         with self.assertRaises(ValueError):
             field.policy([row,row])
+
+    def test_policy_denominator_and_lift_time(self):
+        r = dict(trial='a', position='left', repeat='1', assigned='hybrid', executed='hybrid',
+                 act_ran='1', model='example', lifted='1', placed='1', lift_cmd_s='2', elapsed_s='9')
+        rows = [r, dict(r,trial='b',repeat='2',lift_cmd_s='4'),
+                dict(r,trial='c',repeat='3',executed='full_ik',lift_cmd_s='8')]
+        x = field.policy(rows)['assigned']['hybrid']
+        self.assertEqual(x['policy_placement']['pct'],66.67)
+        self.assertEqual(x['placement']['pct'],100)
+        self.assertEqual(x['switched_placement'],1)
+        self.assertEqual((x['lift_cmd_n'],x['lift_cmd_mean_s'],x['lift_cmd_sd_s']),(2,3,1.414))
+        with self.assertRaises(ValueError):
+            field.policy([dict(r,lift_cmd_s='10')])
 
     def test_independent_labels(self):
         rows=[dict(game='test',attempt=str(i),object='x',motion=m,human=h,system=s)

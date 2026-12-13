@@ -1,0 +1,11 @@
+experiment,condition,mae_deg,source
+input,joints_only,1.39,report_04
+input,rgb_joints,2.29,report_04
+input,rgb_masked_at_eval,2.98,report_04
+demo_count,2,2.55,report_04
+demo_count,6,2.46,report_04
+demo_count,10,2.18,report_04
+held_out_position,absolute,13.67,report_04
+held_out_position,delta_locked,2.04,report_04
+held_out_position,hold,3.10,report_04
+held_out_position,velocity,2.10,report_04
