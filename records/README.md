@@ -39,3 +39,15 @@
 | [weights_manifest](weights_manifest.json) | ACT-lite 가중치 식별용 SHA-256과 크기. 실기 탑재 여부는 별도 확인 필요 |
 
 [집계 코드](../experiments/summarize_results.py)는 위 추출 자료에서 시작한다. 원본 자료 추출, 모델 재학습, 미학습 위치별 정책 예측 및 영상 판정은 재현 범위에 포함되지 않는다.
+
+## 자세와 실패 원인까지 재현하기
+
+[attempt_details.csv](attempt_details.csv)는 제외 기준을 통과한 600행에 대해 시도 번호, 기록된 자세, 파지 계획, 동작 미완료 단계만 남긴다. 초기 시험에는 자세나 계획이 없는 행도 있다. [추출기](../experiments/extract_details.py)는 원본 ZIP의 전체 SHA-256을 검사한 뒤 순서·물체·날짜·동작 플래그를 대조한다. 원본을 가진 경우에만 아래와 같이 재추출할 수 있다.
+
+```bash
+python experiments/extract_details.py /path/to/report_core_1211.zip --out details-check.csv
+```
+
+보통은 포함된 두 CSV로 충분하다. [추가 집계 코드](../experiments/breakdown.py)는 번호가 빠지거나 중복되면 중단한다. 출력은 [자세별 동작](../results/pose_motion.csv), [실패 단계](../results/motion_failures.csv), [배치 방식별 결과](../results/plan_outcomes.csv), [실제 두 판의 순서](../results/two_runs.csv)다.
+
+[reported_comparisons.csv](reported_comparisons.csv)는 보고서의 조건별 평균 오차다. 입력 구성과 시연 수에 관한 두 계열만 그림으로 시각화한다. [직접 계산과 전사값의 차이](../docs/evidence.md)를 참고한다.

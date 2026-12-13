@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 442" width="1140" height="442" role="img" aria-labelledby="title desc">
+<title id="title">Closed-loop sorting on DOFBOT</title>
+<desc id="desc">Top RGB frames lead to object recognition, grasp planning, actuation and visual verification. The robot updates the remaining items or revises its grasp. External inference is optional in Task 2.</desc>
+<defs>
+  <marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#356078"/></marker>
+  <marker id="retry" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b44d20"/></marker>
+  <style>
+   text{font-family:Arial,Helvetica,sans-serif;fill:#153348} .head{font-size:21px;font-weight:700}.sub{font-size:17px;fill:#3e596e}.k{font-size:14px;font-weight:700;letter-spacing:1.6px;fill:#006b63}.wire{stroke:#356078;stroke-width:2.2;fill:none;marker-end:url(#tip)}
+  </style>
+</defs>
+<rect width="1140" height="442" fill="#f6f9fc" rx="16"/>
+<text x="32" y="42" font-size="26" font-weight="700">From a camera frame to a verified action</text>
+<text x="32" y="74" class="sub">Raspberry Pi 5  /  local action selection</text>
+<rect x="594" y="18" width="516" height="66" rx="10" fill="#e8eaf8"/>
+<text x="615" y="44" class="k" style="fill:#4e548f">OPTIONAL  /  TASK 2</text>
+<text x="615" y="69" class="sub">Claude  ·  material, pose and height estimates</text>
+<path class="wire" stroke-dasharray="6 5" d="M594 60 H430 V115"/>
+<g fill="white" stroke="#bfced9" stroke-width="1.5">
+<rect x="30" y="117" width="235" height="124" rx="10"/><rect x="302" y="117" width="249" height="124" rx="10"/>
+<rect x="588" y="117" width="246" height="124" rx="10"/><rect x="871" y="117" width="239" height="124" rx="10"/>
+</g>
+<path class="wire" d="M265 180H299"/><path class="wire" d="M551 180H585"/><path class="wire" d="M834 180H868"/>
+<g class="k"><text x="48" y="145">01  /  OBSERVE</text><text x="320" y="145">02  /  IDENTIFY</text><text x="606" y="145">03  /  PLAN</text><text x="889" y="145">04  /  EXECUTE</text></g>
+<g class="head"><text x="48" y="175">Top RGB</text><text x="320" y="175">Object masks</text><text x="606" y="175">Choose a grasp</text><text x="889" y="175">Pick and place</text></g>
+<g class="sub"><text x="48" y="201">Lens calibration</text><text x="48" y="223">Workspace in cm</text><text x="320" y="201">Shape and pose</text><text x="320" y="223">Remaining material slots</text><text x="606" y="201">Full IK by default</text><text x="606" y="223">Learned grasp in trials</text><text x="889" y="201">J1–J5 arm motion</text><text x="889" y="223">J6 gripper control</text></g>
+<path class="wire" d="M990 241V278"/>
+<rect x="740" y="281" width="370" height="102" rx="10" fill="#17364d"/>
+<text x="760" y="309" class="k" style="fill:#9ae4d7">05  /  VERIFY WITH TOP RGB</text>
+<text x="760" y="339" class="head" style="fill:white">Source clear? Target seen?</text>
+<text x="760" y="365" class="sub" style="fill:#e3ecf3">Log missing verdicts separately</text>
+<path class="wire" d="M740 305H343"/>
+<text x="461" y="295" class="k">ACCEPTED</text>
+<rect x="30" y="281" width="310" height="102" rx="10" fill="#daefea"/>
+<text x="48" y="311" class="k">UPDATE COUNTS</text>
+<text x="48" y="340" class="head">Next object or stop</text>
+<text x="48" y="365" class="sub">Track confirmed placements</text>
+<path class="wire" d="M95 281V244"/>
+<rect x="380" y="330" width="318" height="53" rx="9" fill="#fbe6d8"/>
+<text x="398" y="363" font-size="18" font-weight="700" style="fill:#933c16">Revise grasp  ·  J4 or height</text>
+<path d="M740 356H702" fill="none" stroke="#b44d20" stroke-width="2.4" marker-end="url(#retry)"/>
+<path d="M525 383V411H14V201H28" stroke="#b44d20" fill="none" stroke-width="2.4" marker-end="url(#retry)"/>
+<text x="542" y="417" font-size="16" style="fill:#933c16">Failure  /  re-observe and retry when eligible</text>
+</svg>
