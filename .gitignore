@@ -26,3 +26,4 @@ runs/
 local/
 src/dofbot_dashboard/*.json
 src/dofbot_dashboard/models/
+src/dofbot_dashboard/tests/logs/
