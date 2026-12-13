@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOFBOT 분리수거</title>
+<style>
+:root{--bg:#eceff2;--card:#fff;--line:#d9dde2;--txt:#1e242b;--sub:#5d6670;--acc:#2462c4;--ok:#1d7a48;--warn:#a5620a;--bad:#c22f2f;--paper:#2f6fd0;--vinyl:#22914f;--plastic:#cf3434;--hdr:#1c2026}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{background:var(--hdr);color:#fff;position:sticky;top:0;z-index:5}
+header .hrow{display:flex;align-items:center;gap:10px;padding:8px 16px;flex-wrap:wrap}
+header .hsub{padding:5px 16px 7px;border-top:1px solid #2d333b;font-size:12.5px;color:#c9d1d9}
+header .hsub label{font-size:12.5px}
+header button.hb{background:#2a3038;color:#e6edf3;border-color:#3a424c;padding:4px 9px;font-size:12.5px}
+header h1{font-size:16px;margin:0;font-weight:600}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#b9c2cc;border:0;padding:6px 11px;border-radius:6px;cursor:pointer;font-size:13.5px}
+.tabs button:hover{background:#2a3038;color:#fff}
+.tabs button.on{background:var(--acc);color:#fff}
+.estop{margin-left:auto;background:var(--bad);color:#fff;border:0;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer}
+main{padding:14px 16px;max-width:1400px;margin:0 auto}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:650;letter-spacing:-.01em}
+.ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.ch h2{margin:0}
+/* 실시간·자동: 위 카메라를 크게, 오른쪽에 시험 운영 → 아래 물체 표(넓게) · 손목 카메라 · 진행 기록 */
+.live{display:grid;gap:12px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"cam ctl" "cam wr" "obj log"}
+.la-cam{grid-area:cam;align-self:start}.la-ctl{grid-area:ctl}.la-wr{grid-area:wr}.la-obj{grid-area:obj}.la-log{grid-area:log}
+.la-wr .cam{max-height:300px}
+.timer{display:flex;align-items:baseline;gap:14px;margin:4px 0 8px;padding:8px 12px;border-radius:10px;background:#f2f5f8}
+.timer .tt{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1}
+.timer .tl{font-size:14px;color:#5a6672}
+.timer.warn{background:#fff4e0}.timer.warn .tt{color:#c77700}.timer.bad{background:#fde8e8}.timer.bad .tt{color:#c62828}
+.tbar{height:8px;border-radius:4px;background:#e3e8ed;overflow:hidden;margin:-2px 0 8px}.tbar>i{display:block;height:100%;background:var(--acc)}
+.cov td.c{width:34px;height:26px;text-align:center;font-size:11px;border:1px solid #fff;border-radius:3px;cursor:default}
+.tabs .tgrp{color:#6b7682;font-size:11px;padding:0 2px 0 8px;align-self:center;letter-spacing:.5px}
+@media (max-width:1000px){.live{grid-template-columns:1fr;grid-template-areas:"ctl" "cam" "obj" "wr" "log"}}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #eef0f2;font-size:13px}.kv>span{color:var(--sub)}
+.kv>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.runrow button.big2{font-size:15px;padding:8px 16px;font-weight:650}
+.phase{background:#f4f6f8;border-radius:8px;padding:8px 10px;margin:6px 0 4px}
+.zonerow{margin-top:8px}
+.objt td,.objt th{white-space:nowrap}
+.mat{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;color:#fff}.mat.paper{background:var(--paper)}.mat.vinyl{background:var(--vinyl)}.mat.plastic{background:var(--plastic)}
+details.more{margin-top:10px;border-top:1px solid #eef0f2;padding-top:6px}details.more summary,details.howto summary{cursor:pointer;color:var(--sub);font-size:12.5px}
+details.howto{margin:2px 0 6px}
+.cam{width:100%;border-radius:6px;background:#111;display:block;aspect-ratio:4/3;object-fit:contain}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+button.b{border:1px solid var(--line);background:#f7f8fa;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+button.b:hover{border-color:#b8c0c9}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.g{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.r{background:var(--bad);color:#fff;border-color:var(--bad)}
+a.b{text-decoration:none;color:inherit;display:inline-block;border:1px solid var(--line);background:#fafaf8;padding:6px 10px;border-radius:6px;font-size:13px}
+#msg{max-width:420px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:13px;font-family:inherit}
+input[type=number]{width:70px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.sub{color:var(--sub);font-size:12.5px}.mono{font-family:ui-monospace,Consolas,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:#eee}
+.pill.ok{background:#e3f4ea;color:var(--ok)}.pill.no{background:#fde8e8;color:var(--bad)}.pill.w{background:#fdf3e1;color:var(--warn)}
+.servo{display:grid;grid-template-columns:60px 1fr 46px;gap:6px;align-items:center;margin:3px 0}
+#msg{font-size:12.5px;color:#f2d98d}
+.err{background:#fde8e8;color:var(--bad);padding:6px 10px;border-radius:6px;margin-bottom:8px;font-size:12.5px}
+.clickimg{cursor:crosshair}
+.big{font-size:22px;font-weight:700}
+.mbtn{border:0;padding:7px 12px;border-radius:6px;font-weight:700;cursor:pointer}
+.mbtn.on{background:var(--ok);color:#fff}.mbtn.off{background:#555;color:#eee}
+.hsel{background:#2a3038;color:#e6edf3;border:1px solid #3a424c}
+.camst{font-size:11.5px;padding:1px 6px;border-radius:999px;background:#3a3a37;color:#ccc}
+.camst.ok{background:#1f5f3a;color:#dfd}.camst.no{background:#7a2323;color:#fdd}
+.phbtn.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+.logbox{background:#1d1d1b;color:#ddd;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:8px;border-radius:6px;height:180px;overflow:auto;white-space:pre-wrap}
+.recdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);animation:bl 1s infinite}@keyframes bl{50%{opacity:.2}}
+.jbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:0 0 10px;background:var(--hdr);color:#eee;border-radius:10px;padding:6px 10px}
+.jbar .j{background:#262c33;border-radius:7px;padding:3px 10px;min-width:86px}
+.jbar .j .n{font-size:11px;color:#9aa4ae}.jbar .j .v{font-family:ui-monospace,Consolas,monospace;font-size:16px;font-weight:700}
+.jbar .j .a{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#9c9}.jbar .j .a.bad{color:#f88}
+.jbar .tipbox{margin-left:auto;font-size:12px;color:#ccc;align-self:center;text-align:right}
+ol.help{margin:4px 0 0 18px;padding:0;color:var(--sub);font-size:12.5px}ol.help li{margin:2px 0}
+button.stp{border:1px solid var(--line);background:#f1f1ec;padding:2px 7px;border-radius:5px;cursor:pointer;font-size:13px;margin:0 1px;user-select:none;touch-action:none}
+.chips{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}.chips .pill a{margin-left:3px;text-decoration:none}
+/* 캘리브레이션: 3열 고정 → 보정된 화면은 1~2열(노출·색 고정 카드 오른쪽 끝까지), 기준점 표는 3열에서 아래로 길어져도 옆에 */
+@media (min-width:1100px){ .calgrid{grid-template-columns:repeat(3,1fr)} #cal_view{grid-column:1 / span 2} #cal_pts_card{grid-row:span 2} }
+@media (max-width:1099px){ #cal_view{grid-column:1/-1} }
+
+/* ===== 12-07 가독성 정리: 카드·표·버튼·입력 높이 통일, 도움말 줄 길이 제한, 탭 소개, 알림 토스트 ===== */
+body{font-size:14px;line-height:1.45}
+main{padding:16px 18px 40px}
+.grid{gap:14px}
+.card{border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(20,30,40,.05)}
+.card h2{font-size:15.5px;margin-bottom:10px}
+.card > h2:first-child,.card > .ch:first-child{padding-bottom:8px;border-bottom:1px solid #eef0f2;margin-bottom:10px}
+.card .sub{line-height:1.5;max-width:100ch}
+.card h2 + .sub,.ch + .sub{margin-top:-2px}
+.row{gap:8px;margin:8px 0}
+button.b,a.b{min-height:32px;padding:5px 12px;border-radius:7px;font-weight:500}
+button.b:disabled{opacity:.5;cursor:not-allowed}
+input,select{min-height:32px;border-radius:7px}
+input[type=checkbox]{min-height:0;width:16px;height:16px;vertical-align:-3px;accent-color:var(--acc)}
+input[type=range]{min-height:0;accent-color:var(--acc)}
+table{font-size:13px}
+th{background:#f5f7f9;color:#3d4650;font-weight:600;font-size:12.5px;position:sticky;top:0;z-index:1}
+td,th{padding:6px 8px;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#fafbfc}
+tbody tr:hover td{background:#f0f5fd}
+.cov td.c{padding:0}
+.pill{padding:2px 9px;font-weight:500}
+.kv{grid-template-columns:96px 1fr;padding:7px 0}
+.kv>span{font-weight:500}
+details.more summary{padding:4px 0}
+details.more[open] summary{color:var(--txt);font-weight:500}
+/* 탭: 묶음 이름을 또렷하게 */
+.tabs{align-items:center}
+.tabs .tgrp{color:#8b96a2;font-size:11px;font-weight:600;padding:0 4px 0 12px;border-left:1px solid #39414a;margin-left:4px}
+.tabs .tgrp:first-child{border-left:0;margin-left:0;padding-left:0}
+.tabs button{font-weight:500}
+/* 시험 운영 카드: 시작·정지를 크게, 상태 영역 구분 */
+#exam_card .runrow button.big2{min-height:42px;font-size:16px;padding:8px 20px}
+#exam_card .phase{border:1px solid #e6eaee}
+#exam_card .kv select{max-width:100%}
+/* 알림 토스트 (헤더 글자가 잘리던 것) */
+#toast{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(460px,90vw);pointer-events:none}
+#toast .t{background:#1e242b;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.2);
+  border-left:4px solid var(--acc);opacity:1;transition:opacity .4s;pointer-events:auto}
+#toast .t.bad{border-left-color:#ff6b6b}#toast .t.ok{border-left-color:#4cc38a}#toast .t.fade{opacity:0}
+/* 규칙 찾기 */
+#ru_find{min-width:240px}
+tr.ru_hide{display:none}
+.timer .tt{white-space:nowrap;flex:0 0 auto}.timer .tl{flex:1 1 auto;min-width:0}
+.ch > span:last-child:not(.sub),.ch > .chr{margin-left:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>DOFBOT 분리수거</h1>
+    <span id="simtag" class="pill w" style="display:none">SIM</span>
+    <div class="tabs" id="tabs"></div>
+    <button class="b" id="undo_btn" title="마지막으로 바꾼 설정·보정값을 바꾸기 전으로" onclick="undoLast()" style="margin-right:8px">↶ 되돌리기</button>
+    <button class="estop" onclick="api('/api/estop')">■ 비상 정지</button>
+  </div>
+  <div class="hrow hsub">
+    <button class="mbtn off" id="motor_btn" onclick="toggleMotor()">모터 정지됨</button>
+    <button class="b hb" id="torque_btn" onclick="toggleTorque()" title="토크 해제 = 손으로 팔을 움직여 시연">토크 ON</button>
+    <button class="b hb" onclick="api('/api/init/go')">⟲ 초기 자세</button>
+    <label>🎮 <select id="in_src" class="hsel" onchange="api('/api/input',{src:this.value})"><option value="off">입력 끔</option><option value="pi">Pi 조이스틱</option><option value="browser">브라우저 패드</option></select> <span id="pad_info" style="color:#aab"></span></label>
+    <label>step <select id="jog_step" class="hsel" onchange="api('/api/jog_step',{step:+this.value})"><option>0.5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select>°</label>
+    <span id="msg"></span>
+    <span id="camst" style="margin-left:auto;display:flex;gap:4px"></span>
+    <button class="b hb" onclick="api('/api/camera/reopen')" title="카메라를 못 열었거나 끊겼을 때">📷 다시 연결</button>
+  </div>
+</header>
+<main>
+<div id="toast" aria-live="polite"></div>
+<div id="errors"></div>
+
+<!-- ============ 실시간 / 자동 분류 ============ -->
+<section class="page on" data-tab="실시간·자동" data-group="시험">
+<div class="jbar"></div>
+<div class="live">
+  <div class="card la-cam"><div class="ch"><h2>위 카메라</h2><span class="sub" id="det_info"></span></div>
+    <img class="cam" id="s_top">
+    <div class="row sub zonerow">색종이 <span id="zone_info"></span></div></div>
+  <div class="card la-ctl" id="exam_card"><div class="ch"><h2>시험 운영</h2><span id="exam_badge"></span></div>
+    <div class="row runrow"><button class="b g big2" onclick="autoStart(false,false)">▶ 시작</button>
+      <button class="b r big2" onclick="api('/api/auto/stop')">■ 정지</button>
+      <button class="b" onclick="api('/api/auto/skip')" title="지금 집으려는 물체를 포기하고 다음 물체로">⏭ 건너뛰기</button>
+      <button class="b" onclick="autoStart(false,true)">물체 1개만</button>
+      <button class="b" onclick="autoStart(true,false)" title="팔은 움직이지 않고 순서·계획만 확인">연습 (팔 정지)</button></div>
+    <div class="timer" id="a_timer"><span class="tt" id="a_tt">--:--</span><span class="tl" id="a_tl">시작하면 남은 시간이 크게 나와요 · small 3분 · full 6분</span></div>
+    <div class="tbar"><i id="a_tbar" style="width:0"></i></div>
+    <div class="phase"><span class="big" id="a_phase">대기</span><div class="sub" id="a_info"></div></div>
+    <div class="kv"><span>규칙</span><div><button class="b p" onclick="rulesPreset('exam')" title="규칙 탭의 시험 권장값을 한 번에 (지금 값은 보관)">시험 모드 켜기</button>
+      <button class="b" onclick="rulesPreset('restore')" title="시험 모드 켜기 전 값으로">되돌리기</button> <span class="sub">세부는 규칙 탭</span></div></div>
+    <div class="kv"><span>세트</span><div><select id="ex_set" onchange="rulesSet('exam_set',this.value)"><option value="small">small · 종이·비닐·플라스틱 각 1개 (3개)</option><option value="full">full · 6종류 (6개)</option></select>
+      <span class="sub">순서: 신뢰도 높은 물체부터</span></div></div>
+    <div class="kv"><span>과제</span><div><select id="ex_task" onchange="dimsMode({task:this.value})" title="task1 = 우리 조 물체 (직접 잰 치수 사용 가능) / task2 = 다른 조 물체"><option value="task1">task1 · 우리 조 물체</option><option value="task2">task2 · 다른 조 물체</option></select>
+      <span class="sub" id="ex_task_info"></span></div></div>
+    <div class="kv"><span>돌아갈 자세</span><div><select id="ex_cycle" onchange="rulesSet('cycle_pose',this.value)"><option value="home">관측 자세 (home)</option><option value="init">초기 자세 (init)</option></select></div></div>
+    <div class="kv"><span>놓는 높이</span><div><input type="range" id="ex_dh" min="0.5" max="3" step="0.5" oninput="$('ex_dhv').textContent=this.value" onchange="rulesSet('drop_height_cm',+this.value)"> <b id="ex_dhv"></b>cm <span class="sub">물체 바닥</span></div></div>
+    <div class="kv"><span>놓은 뒤 위로</span><div><input type="range" id="ex_lift" min="0" max="8" step="1" oninput="$('ex_liftv').textContent=this.value" onchange="rulesSet('release.lift_cm',+this.value)"> <b id="ex_liftv"></b>cm</div></div>
+    <div class="kv"><span><label><input type="checkbox" id="po_en" onchange="poSave()"> 집는 순서</label></span><div>
+      <span id="po_list" style="display:inline-flex;gap:4px;flex-wrap:wrap"></span>
+      <select id="po_add"><option value="">+ 추가</option></select>
+      <button class="b" onclick="PO=[];poSave()">비우기</button></div></div>
+  </div>
+  <div class="card la-wr"><div class="ch"><h2>이번 판 물체별 시간</h2><span class="sub" id="rt_sum"></span></div>
+    <table><thead><tr><th>시각</th><th>물체</th><th>자세</th><th>칸</th><th>걸린 시간</th><th>결과</th></tr></thead><tbody id="rt_list"></tbody></table>
+    <div class="sub">시도마다 기록돼 '시험 준비' 탭의 경우의 수 지도에 쌓여요. 결과: ✅ 색종이에 놓은 것 확인 · ❌ 실패 · … 확인 기다림</div>
+    <details class="more" ontoggle="setStreams(curTab)"><summary>손목 카메라 화면 (시험에서는 안 씀)</summary><img class="cam" id="s_wrist"></details></div>
+  <div class="card la-obj"><div class="ch"><h2>검출된 물체</h2>
+      <span class="sub">집기 시험 뒤 <select id="tg_place"><option value="back">제자리에 내려놓기</option><option value="hold">들었다 내려놓기</option><option value="bin">색종이에 놓기</option></select></span></div>
+    <table class="objt"><thead><tr><th>#</th><th>물체</th><th>재질</th><th>신뢰도</th><th>x, y (cm)</th><th>범위</th><th></th></tr></thead><tbody id="objs"></tbody></table>
+    <div class="sub">위로 = 물체 바로 위 접근 높이로 이동 (손목 카메라 미세 보정은 위치 보정 탭 고급에서 켰을 때만). 좌표는 로봇 베이스 기준 (x 정면, y 왼쪽). 회색 = 범위 밖</div>
+  </div>
+  <div class="card la-log"><div class="ch"><h2>진행 기록</h2></div>
+    <table><thead><tr><th>시간</th><th>이벤트</th><th>물체</th><th>위치</th><th>소요</th></tr></thead><tbody id="a_hist"></tbody></table>
+    <details class="more"><summary>작업 범위 · 놓는 곳</summary>
+      <div class="row sub"><label><input type="checkbox" id="show_arc" onchange="api('/api/config',{show_arc:this.checked})"> 작업 반경 호 표시</label>
+        자동 분류 대상 <select id="work_mode" onchange="api('/api/config',{work_area:{mode:this.value}})"><option value="mat">검정 작업판 안 (거리 관계없이 시도)</option><option value="arc">호 안 (예전)</option><option value="all">어디든 (작업판 밖 물건도)</option></select></div>
+      <div class="row sub"><button class="b" onclick="if(confirm('팔을 초기 자세로 비켰나요? (판을 가리면 잘못 찾아요)'))api('/api/work_area/detect')">작업판 자동 찾기</button>
+        <button class="b" onclick="waEdit()">꼭짓점 직접 수정</button> <span id="wa_st"></span></div>
+      <div class="row sub">놓는 곳 <select id="drop_mode" onchange="api('/api/config',{drop_mode:this.value})"><option value="zone">인식한 색종이 위치 (+ 가르친 위치)</option><option value="pose">저장한 drop 자세</option></select>
+        <span class="sub">위로·집기 시험은 범위와 상관없이 가능</span></div>
+    </details>
+  </div>
+</div>
+</section>
+<!-- ============ 시험 준비 (모의 시험·점검·경우의 수) ============ -->
+<section class="page" data-tab="시험 준비">
+<div class="grid">
+  <div class="card" style="grid-column:1/-1" id="pf_card"><h2>시험 전 자체 점검</h2>
+    <div class="row"><button class="b p" onclick="preflight()">✔ 지금 점검</button>
+      <button class="b" onclick="flash('5초 동안 팔을 건드리지 마세요…');api('/api/arm/jitter',{sec:5}).then(preflight)" title="지금 자세로 5초 가만히 두고 관절값 흔들림 측정">떨림 시험</button>
+      <button class="b" onclick="api('/api/beep',{kind:'test'})">부저 시험</button>
+      <label><input type="checkbox" id="bz_en" onchange="api('/api/config',{buzzer:{enabled:this.checked}})"> 부저 (시작 삑 · 성공 삑 · 실패 삑삑 · 오류 삐— · 끝 삑삑삑)</label>
+      <span class="sub" id="pf_sum">버튼 하나로 카메라·보정·팔·구역·모델·자세를 모두 확인해요</span></div>
+    <table><tbody id="pf_list"></tbody></table>
+    <div class="row" style="margin-top:6px"><button class="b" onclick="rehearsal()" title="가장 최근 백업을 다른 폴더에 풀어 읽기 + 네트워크 없이 검출·빈손 판정·ACT 추론 1회">🛟 오프라인 리허설</button>
+      <span class="sub" id="rh_sum">시험 직전: 백업 → Wi-Fi 끄기 → 그리퍼 비우기 → 이 버튼</span></div>
+    <table><tbody id="rh_list"></tbody></table>
+  </div>
+  <div class="card" style="grid-column:1/-1"><h2>모의 시험 (무작위 배치 → 6분 → 자동 채점)</h2>
+    <ol class="help"><li><b>새 배치</b> → 위 카메라 화면 분홍 원(선 = 긴 축 방향)에 물체를 놓기 → 배치 표에서 <b>정답 구역</b> 확인 (학습한 6개·연습 목록은 자동, 처음 보는 물체는 색을 눌러 정하기)</li>
+      <li><b>배치 확인</b> (초록 = 제자리) → <b>▶ 모의 시험 시작</b></li>
+      <li>채점 (물체 번호별, 사람이 정한 정답 기준): 맞는 구역 1.0 · 다른 구역 0.8 · 들어 올렸지만 못 놓음 0.6 · 쥐어 봤지만 못 듦 0.3 · 시도 못 함·도달 불가 0. <b>360초 뒤에 놓은 것은 0</b></li></ol>
+    <div class="row">물체 수 <input type="number" id="mk_n" value="6" min="1" max="8" style="width:56px">
+      물체 <select id="mk_src"><option value="classes">학습한 6개</option><option value="small">small 세트 (재질별 1개 무작위)</option><option value="pick">직접 고르기 →</option><option value="tune">시험2 연습 (튜닝용)</option><option value="final">시험2 연습 (최종 평가용)</option><option value="mix">6개 + 튜닝용 섞기</option></select>
+      seed <input id="mk_seed" type="number" min="0" placeholder="비우면 새로" style="width:80px" title="비우면 새 배치 (같은 배치는 [같은 배치 다시])">
+      <input id="mk_names" type="hidden"><span id="mk_names_ui" class="chips" title="직접 고르기: 누르면 목록 (같은 이름 두 번 = 2개)"></span>
+      <button class="b" onclick="mkNew()">🎲 새 배치</button>
+      <button class="b" onclick="api('/api/mock/repeat').then(loadMock)" title="위치·정답 그대로, 물체만 다시 놓기">↻ 같은 배치 다시</button>
+      <button class="b" onclick="api('/api/mock/check').then(loadMock)">배치 확인</button>
+      <button class="b" onclick="api('/api/mock/show').then(loadMock)">표시 켜기/끄기</button>
+      <button class="b g" onclick="api('/api/mock/start').then(loadMock)">▶ 모의 시험 시작</button>
+      <span class="big" id="mk_timer"></span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><b class="sub">배치</b><table><tbody id="mk_layout"></tbody></table></div>
+      <div><b class="sub">최근 결과</b><div id="mk_last" class="sub">아직 없음</div></div></div>
+    <div class="row"><b>시험 2 대비:</b> 물체를 모두 치우고(색종이는 그대로) 관측 자세에서 → <button class="b" onclick="api('/api/table_ref')">📷 빈 테이블 기준 저장</button>
+      <button class="b" onclick="tblChg()">지금 달라진 곳 보기</button> <span id="tbl_chg" class="small"></span>
+      <div class="small">후보가 없는데 색종이 안 물체가 시험 수보다 적으면, 인식 문턱을 낮추고 이 사진과 비교해 한 번 더 관측해요 (처음 보는 물체 대비)</div></div>
+    <div class="row"><button class="b p" onclick="MR_SEL={};mkReview(null)">🔍 판독 (최근 판)</button> <label><input type="checkbox" id="mr_only" checked onchange="mkReview()"> 미확인·실패만</label>
+      <span class="sub">물체별 집기 전 / 들어 올린 직후 / 놓은 뒤(팔이 비킨 화면) — 보고 판정하면 그 판을 다시 채점해요 (A/B·누적 정답률에도 반영)</span></div>
+    <div id="mr_box"></div>
+    <div class="row sub" id="mk_hist"></div>
+    <div class="row sub" id="mk_stat"></div>
+    <div id="mk_phase"></div>
+    <details style="margin-top:8px" id="ab_box"><summary><b>A/B 비교</b> (같은 배치를 두 설정으로 번갈아) <span id="ab_sum" class="sub"></span></summary>
+      <ol class="help"><li>A·B 설정을 넣고 <b>켬</b> → ▶ 시작마다 그 판에만 적용, 끝나면 원래대로, 다음 판은 반대쪽</li>
+        <li>추천 순서: 🎲 새 배치 → A 판 → ↻ 같은 배치 다시 → B 판 → 새 배치 … (3쌍 = 6판, 판마다 최대 6분)</li>
+        <li>첫 비교 예: A = 전부 규칙 집기 <code>{"act": {"enabled_classes": []}}</code> / B = 검증된 한 물체만 ACT <code>{"act": {"enabled_classes": ["yakult"]}}</code></li></ol>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>A 이름 <input id="ab_nA" style="width:120px"><textarea id="ab_A" class="mono" style="width:100%;height:60px"></textarea></div>
+        <div>B 이름 <input id="ab_nB" style="width:120px"><textarea id="ab_B" class="mono" style="width:100%;height:60px"></textarea></div></div>
+      <div class="row"><label><input type="checkbox" id="ab_on"> A/B 켬</label> 다음 판 <select id="ab_next"><option>A</option><option>B</option></select>
+        <button class="b p" onclick="abSave()">저장</button></div>
+      <div id="ab_res" class="sub"></div></details>
+    <details style="margin-top:8px"><summary><b>시험 2 연습 물체 목록</b> (정답 구역 + 튜닝용/최종 평가용)</summary>
+      <div class="sub">예: <code>{"종이컵": {"category": "paper", "set": "tune"}, "플라스틱컵": {"category": "plastic", "set": "final"}}</code> — 모양은 비슷한데 정답 색이 다른 물체를 짝으로 넣으세요 (종이컵/플라스틱컵, 종이봉투/비닐봉투). <b>최종 평가용은 튜닝에 쓰지 말고 마지막 확인에만.</b></div>
+      <textarea id="mk_reg" class="mono" style="width:100%;height:90px"></textarea>
+      <button class="b p" onclick="mkRegSave()">목록 저장</button></details>
+  </div>
+  <div class="card" style="grid-column:1/-1"><h2>경우의 수 지도 — 실제 시험 대비 (물체 × 자세 × 9칸)</h2>
+    <div class="row">기록 <select id="cv_mode" onchange="loadCov()"><option value="exam">실제 시험 + 모의 시험</option><option value="all">집기 시험까지 전부</option><option value="test">집기 시험만</option></select>
+      지도 <select id="cv_sel" onchange="drawCov()"><option value="">전체 합계</option></select>
+      <button class="b" onclick="loadCov()">새로고침</button>
+      <button class="b p" onclick="covLayout(3)">빈 칸 채우기 배치 3개</button> <button class="b p" onclick="covLayout(6)">6개</button>
+      <button class="b r" onclick="if(confirm('연습 기록을 모두 지울까요? (백업 파일로 남겨요)'))api('/api/exam_stats/clear').then(loadCov)">기록 지우기</button></div>
+    <div class="row" id="cv_sum" style="font-size:15px"></div>
+    <div class="row" style="align-items:flex-start;gap:18px">
+      <div id="cv_svg" style="min-width:320px"></div>
+      <div style="flex:1;min-width:420px;overflow:auto"><table class="cov" id="cv_tab"></table>
+        <div class="sub">칸 = 9구역 (위 줄 = 멀리 / 가운데 줄 = 중간 / 아래 줄 = 가까움, 각 줄 왼쪽·가운데·오른쪽). 숫자 = 성공/시도.
+          <span style="background:#e9edf1;padding:0 4px">회색</span> 안 해 봄 · <span style="background:#f8c9c9;padding:0 4px">빨강</span> 60% 미만 ·
+          <span style="background:#fde7b0;padding:0 4px">노랑</span> 60~80% · <span style="background:#bfe6c6;padding:0 4px">초록</span> 80% 이상</div></div>
+    </div>
+    <details class="more"><summary>다음에 연습할 경우 (약한 것 먼저, 그다음 안 해 본 것)</summary><div id="cv_todo" class="sub"></div></details>
+    <div class="sub">[빈 칸 채우기 배치] = 아래 '모의 시험' 배치를 이 목록으로 만들어요 → 분홍 원 자리에 표의 <b>자세</b>대로 놓고 모의 시험 시작.</div>
+  </div>
+  <div class="card" style="grid-column:1/-1" id="llm_card"><h2>LLM 재질 보조 (외부 Claude) — 처음 보는 물체·자신 없는 물체의 재질만</h2>
+    <div class="sub">위치·집기·놓기·순서는 우리 코드. LLM 은 번호 붙은 물체가 plastic / paper / vinyl 중 무엇인지만 답해요. 판마다 최대 <b>질문 횟수</b>번,
+      답이 <b>시간 제한</b> 안에 없거나 오류·JSON 깨짐이면 기록만 남기고 원래 방식(우리 모델 + 소거법)으로 계속. 시험 중 사람 입력 없음.</div>
+    <div class="row"><label><input type="checkbox" id="lm_en"> <b>켜기</b> (실제 시험·모의 시험에서 사용)</label>
+      <label><input type="checkbox" id="lm_t1"> task1 (우리 조)</label> <label><input type="checkbox" id="lm_t2"> task2 (다른 조)</label>
+      방식 <select id="lm_be"><option value="claude_code">claude -p (Claude Code · 구독 로그인)</option><option value="api">Claude API (ANTHROPIC_API_KEY)</option></select>
+      claude 경로 <input id="lm_bin" style="width:150px" placeholder="claude">
+      모델 <input id="lm_model" style="width:90px" placeholder="기본" title="claude -p 의 --model (예: haiku, sonnet). 빈칸 = Claude Code 기본"></div>
+    <div class="row">시간 제한 <input type="number" id="lm_to" step="1">초 · 질문 횟수 <input type="number" id="lm_mc" step="1">번/판 ·
+      우리 모델 신뢰도 &lt; <input type="number" id="lm_cb" step="0.05"> 이면 물어봄 · LLM 확신도 ≥ <input type="number" id="lm_mn" step="0.05"> 일 때만 씀 ·
+      답 기다림 최대 <input type="number" id="lm_ws" step="1">초 <button class="b p" onclick="lmSave()">저장</button></div>
+    <div class="row" id="lm_stat"></div>
+    <div class="row"><button class="b" onclick="lmTest()" title="지금 위 카메라 화면의 물체 전부를 한 번 물어봄 — 설치·로그인·응답 시간 확인">한 번 묻기 (지금 화면)</button>
+      <span class="sub" id="lm_test"></span></div>
+    <h2 style="margin-top:10px">정답률 · 응답 시간 벤치마크</h2>
+    <div class="sub">① 물체를 놓고 [지금 화면 저장] (우리 6종 + 다른 조 대신 집에 있는 비슷한 물체) → ② 표에서 <b>정답 재질</b> 확인·수정 → ③ [벤치마크 실행].
+      LLM 정답률 · 우리 모델 정답률 · <b>함께 쓰면</b>(실제 시험처럼 처음 보는·자신 없는 물체에만 LLM) 정답률과 응답 평균·최대 시간을 비교해요.</div>
+    <div class="row"><button class="b p" onclick="lmSaveScene()">지금 화면 저장</button>
+      <button class="b g" onclick="lmBench(1)">벤치마크 실행</button> <button class="b" onclick="lmBench(3)">3번 반복</button>
+      <span id="lm_bmsg" class="sub"></span></div>
+    <div class="row" id="lm_bsum" style="font-size:15px"></div>
+    <table><thead><tr><th>장면</th><th>번호</th><th>우리 모델</th><th>신뢰도</th><th>정답 재질</th><th>실제 높이 (task2)</th><th></th></tr></thead><tbody id="lm_scenes"></tbody></table>
+    <details class="more"><summary>벤치마크 물체별 결과</summary><table><thead><tr><th>장면</th><th>#</th><th>이름</th><th>정답</th><th>LLM</th><th>확신</th><th>우리 모델</th><th>시간</th><th>높이</th></tr></thead><tbody id="lm_brows"></tbody></table></details>
+    <details class="more"><summary>최근 LLM 질문 기록 (보고서용 — llm_log.jsonl · llm/ 사진)</summary><table><tbody id="lm_log"></tbody></table></details>
+  </div>
+  <div class="card" style="grid-column:1/-1" id="pc_card"><div class="ch"><h2>자세 분류기 — 야쿠르트·요플레 정방향/역방향/누움 (대시보드 안에서 찍고 학습)</h2>
+    <span><button class="b" id="pc_tg" onclick="pcSet({enabled:!PC_EN})">적용 끔</button></span></div>
+    <div class="sub">① 물체를 테이블에 놓고(다른 물체와 붙지 않게) 자세 버튼을 눌러 [찍기] → 위치·방향을 바꿔 가며 자세마다 15~20장 → ② [학습]: 한 장씩 빼고 맞혀 본 정확도가 자세별로 나와요
+      → ③ 정확도가 충분하면 [적용 켬]. 적용하면 모양·원근으로 애매할 때만, 분류기가 자신 있을 때만(확신도 ≥ 기준) 써요. 아니면 LLM → 두 번째는 반대 자세.</div>
+    <div class="row" id="pc_btns"></div>
+    <div class="row"><button class="b p" id="pc_shot" onclick="pcShot()">찍기</button> <span id="pc_sel" class="sub">자세를 고르세요</span>
+      · <button class="b g" onclick="pcTrain()">학습</button> · 확신도 기준 <input id="pc_mc" type="number" step="0.05" min="0.4" max="1" style="width:60px">
+      정확도 기준 <input id="pc_ma" type="number" step="0.05" min="0.5" max="1" style="width:60px"> <button class="b" onclick="pcSet({min_conf:$('pc_mc').value,min_acc:$('pc_ma').value})">저장</button></div>
+    <div id="pc_res"></div>
+    <div id="pc_list" style="max-height:340px;overflow:auto"></div></div>
+  <div class="card" style="grid-column:1/-1"><h2>처음 보는 물체 대비 (시험 2)</h2>
+    <ol class="help"><li><b>재질 규칙</b> (학습 안 한 이름): ① 정확한 이름 → ② 복합 표현 (paper bag→종이, plastic box→플라스틱, plastic bag→비닐) → ③ 재질 단어 (paper·carton→종이, vinyl·film·wrap→비닐, plastic→플라스틱) → ④ 모양 단어 (bag→비닐, box→종이, cup·bottle→플라스틱) → 모르면 default_category. 처음 보는 물체는 ACT 없이 규칙 집기, 아는 물체 다음 순서.</li>
+      <li><b>예비 인식기 (YOLOE)</b>: 켜면 우리 모델을 신뢰도 <code>main_floor</code>(0.25)까지 낮춰 돌려요. <code>conf</code>(0.5) 미만은 '애매' → YOLOE 와 겹치면 살리고 재질은 YOLOE 판단, 안 겹치면 버림. 우리 모델이 못 찾은 물체는 새로 추가(<b>?이름</b>). 자신 있는데 재질이 다르면 바꾸지 않고 사진만 기록 → 아래에서 누가 맞았는지 표시하면 <code>conf</code> 를 추천해요.</li>
+      <li>처음 한 번은 <b>인터넷 연결 상태에서 [예비 인식 시험]</b> (가중치·문장 임베딩 받아서 models/ 에 저장) → 이후 오프라인 OK. Pi 5 에서 한 번에 약 0.3~1초라 1초마다만 실행해요.</li></ol>
+    <div class="row"><span id="ov_st" class="sub"></span></div>
+    <div class="row"><label><input type="checkbox" id="ov_en" onchange="api('/api/config',{open_vocab:{enabled:this.checked}}).then(loadOV)"> 예비 인식기 켜기</label>
+      모델 <select id="ov_model"></select> <button class="b" onclick="api('/api/config',{open_vocab:{model:$('ov_model').value}}).then(loadOV)">저장</button>
+      <button class="b g" onclick="ovTest()">예비 인식 시험 (지금 화면)</button>
+      그리퍼 최대 폭 <input type="number" step="0.5" id="ov_gmax" style="width:60px">cm <button class="b" onclick="api('/api/config',{gripper_max_open_cm:+$('ov_gmax').value})">저장</button></div>
+    <div class="row sub">찾을 말 → 재질 (JSON) — 시험 2 물체를 예상해 넣으세요. 영어가 잘 돼요.</div>
+    <textarea id="ov_prompts" class="mono" style="width:100%;height:90px"></textarea>
+    <div class="row"><button class="b p" onclick="ovSavePrompts()">찾을 말 저장</button> <span class="sub">기본값 <code>yoloe-11s-seg.pt</code> · 프롬프트 없이 쓰려면 <code>yoloe-11s-seg-pf.pt</code> (4585개 이름 → 재질 규칙으로 분류, 인터넷 불필요)</span></div>
+    <table><tbody id="ov_rows"></tbody></table>
+    <div class="row sub">팀 규칙 (가장 먼저 적용, 예: <code>[["tumbler", "plastic"], ["paper bag", "paper"]]</code>) <span id="mc_note"></span></div>
+    <div class="row"><input id="mc_rules" class="mono" style="width:420px"> <button class="b" onclick="mcSave()">팀 규칙 저장</button></div>
+    <div class="row">재질 규칙 시험 <input id="mt_names" type="hidden"><span id="mt_names_ui" class="chips"></span> <button class="b" onclick="api('/api/material_test',{names:$('mt_names').value})">확인</button></div>
+    <details style="margin-top:6px" ontoggle="if(this.open)loadReview()"><summary><b>두 모델이 다르게 본 장면</b> <span id="rv_sum" class="sub"></span></summary>
+      <div class="sub">사진을 보고 누가 맞았는지 눌러 주세요 (우리 모델 / YOLOE / 둘 다 아님). 신뢰도 구간별로 모이면 '애매' 구간 위쪽(conf) 을 추천해요.</div>
+      <div id="rv_table" class="row sub"></div>
+      <div id="rv_list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:420px;overflow:auto"></div></details>
+  </div>
+</div>
+</section>
+<!-- ============ 규칙 ============ -->
+<section class="page" data-tab="규칙">
+<div class="grid">
+  <div class="card" style="grid-column:1/-1"><h2>규칙 켜기/끄기</h2>
+    <div class="row"><button class="b p" onclick="rulesPreset('exam')">시험 모드 (권장값 한 번에)</button>
+      <button class="b" onclick="rulesPreset('restore')">시험 모드 이전 값으로 되돌리기</button>
+      <button class="b" onclick="loadRules()">새로고침</button> <span id="ru_sum" class="sub"></span>
+      <input id="ru_find" placeholder="규칙 찾기 (예: 종이팩, LLM, 미루기)" oninput="ruFind()"></div>
+    <div class="sub">★ = 시험 권장값과 다름. 바꾸면 바로 저장돼요 (다음 물체부터 적용). 숫자는 입력 뒤 Enter.</div>
+    <div id="ru_list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px;margin-top:8px;align-items:start"></div>
+  </div>
+  <div class="card" style="grid-column:span 2" id="zc_card"><div class="ch"><h2>높이 보정표 — 위치별 집는 높이 (실측 · 선 야쿠르트 / 공통)</h2>
+    <span><button class="b" id="zc_tg" onclick="zcSet({enabled:!ZC_EN})">켜짐</button> <button class="b" onclick="if(confirm('보정표를 모두 지울까요?'))zcSet({clear:true})">전부 지우기</button></span></div>
+    <div class="sub">① 자리 고르기(아래 추천 버튼 또는 x·y 입력, cm) → ② [이 자리로 내려가기]: 선 야쿠르트를 실제로 집을 때와 같은 높이·기울기로 내려가 멈춤(닫지 않음, 물체 없이)
+      → ③ 테이블에서 손끝(가장 낮은 곳)까지 자로 재서 넣고 [저장] → ④ [올리기]. 6~12곳 재면 그 사이는 가까운 점들로 이어서 보정해요. 표가 비어 있으면 '옆으로 갈수록 낮게(10cm당)' 규칙을 써요.</div>
+    <div class="row" id="zc_sug"></div>
+    <div class="row">x <input id="zc_x" type="number" step="0.5" style="width:64px"> y <input id="zc_y" type="number" step="0.5" style="width:64px">
+      <select id="zc_mode"><option value="yakult">선 야쿠르트 (집는 높이·기울기)</option><option value="general">공통 — 다른 모든 물체 (손끝 2cm)</option></select>
+      <button class="b p" onclick="zcProbe()">이 자리로 내려가기</button> <button class="b" onclick="api('/api/zcorr/up',{}).then(j=>{flash(j.msg);loadZC()})">올리기</button>
+      · 잰 손끝 높이 <input id="zc_m" type="number" step="0.1" style="width:64px">cm <button class="b p" onclick="zcAdd()">저장</button></div>
+    <div class="row sub" id="zc_state"></div>
+    <table id="zc_tab"></table></div>
+  <div class="card" style="grid-column:span 2"><h2>그리퍼 닫기 조절 (모든 물체 공통 · 물체별 · 자세별)</h2>
+    <div class="sub">집기 시험·모의 시험·실제 시험 모두 같은 값을 씀. 비우면 기본값. 우선순위: 자세 → 물체 → 모든 물체 공통.<br>
+      <b>닫는 각도</b> = 끝까지 닫으려는 목표(0 = 완전히 벌림, 180 = 완전히 닫힘). 딱딱한 물체는 그 전에 막혀 멈춤.
+      <b>조이기</b> = 막혀 멈춘 각도에서 더 조이는 양(클수록 세게, 너무 크면 서보에 무리). 바꾸면 다음 집기부터 적용 (Enter).</div>
+    <table id="gt_tab" style="margin-top:6px"></table>
+  </div>
+  <div class="card" style="grid-column:span 2" id="dims_card"><div class="ch"><h2>물체 치수 (직접 잰 값) — 자세별 높이·쥐는 폭·집는 높이</h2>
+    <span><select id="dm_task" onchange="dimsMode({task:this.value})"><option value="task1">task1 · 우리 조 물체</option><option value="task2">task2 · 다른 조 물체</option></select>
+      <button class="b" id="dm_tg" onclick="dimsMode({enabled:!DM_EN})">꺼짐</button></span></div>
+    <div class="row" id="dm_state"></div>
+    <div class="sub"><b>task1(우리 조) + 켜짐</b>일 때만 잰 값을 써요. 꺼져 있거나 task2(다른 조)면 원래 기본 설정 그대로 (잰 값은 저장만).
+      자로 잰 값(cm, 0.1 단위)을 넣고 [저장]하면 아래 표(잰 값으로 계산한 미리보기)가 바로 다시 계산돼요. 집으러 내려가는 깊이(= 집는 높이)와 위 카메라 원근 보정에 이 값을 써요.
+      위치(가로·세로)는 계속 위 카메라가 그때그때 잼. 종이공·비닐·과자봉지는 모양이 매번 달라 카메라로 재고, 비닐·과자봉지는 바닥 가까이에서 바로 쥐어요.</div>
+    <div id="dm_list"></div>
+    <h2 style="margin-top:10px">누운 종이팩 넓은 면 — 지금 치수로 계산한 여유 (cm, 위치가 이만큼 틀려도 됨)</h2>
+    <table id="dm_carton"></table>
+    <div class="sub">'똑바로' 여유가 0.05 미만이면 첫 시도부터 꼬집기. '—' = 그 방법이 계산상 안 됨. 손가락 앞뒤로 닫힘 = 긴 변이 가로로 놓였을 때 (더 어려운 쪽)</div>
+  </div>
+  <details class="more adv" style="grid-column:1/-1"><summary><b>고급 — 위치 보정 실시간 상태 (보정표·마커 어긋남 수치)</b></summary>
+  <div class="grid" style="margin-top:8px">
+  <div class="card" style="grid-column:span 2"><h2>위치 보정 실시간 (오차 보정표 + 마커 어긋남)</h2>
+    <div class="row"><label><input type="checkbox" id="cl_on" onchange="clSet({on:this.checked})"> 오차 보정표 사용</label>
+      <span id="cl_sum" class="sub"></span></div>
+    <div class="row" style="align-items:flex-start;gap:14px">
+      <canvas id="cl_map" width="420" height="320" style="border:1px solid #ccd;border-radius:6px;cursor:crosshair" title="누르면 그 자리 보정값 계산"></canvas>
+      <div style="min-width:260px">
+        <div class="sub">지도: 위 = 로봇 앞, 화살표 = 그 자리에서 팔이 틀린 방향 (5배). 지도를 누르면 그 자리로 보낼 때 실제로 보내는 위치.</div>
+        <div id="cl_probe" class="sub" style="margin:6px 0"></div>
+        <b>모든 자리에 더할 이동</b> <span class="sub">(보정표 위에, 앞+ · 왼쪽+ mm)</span><br>
+        앞 <input type="number" step="0.5" id="cl_bx" style="width:60px"> 왼 <input type="number" step="0.5" id="cl_by" style="width:60px">
+        <button class="b" onclick="clSet({bias_mm:[+$('cl_bx').value||0,+$('cl_by').value||0]})">저장</button><br>
+        <span class="sub">예: 모든 집기가 1~2mm 씩 로봇 쪽으로 덜 가면 앞 +1.5</span><br><br>
+        <b>마커 어긋남</b> <span class="sub">(마커 중심이 그리퍼 축에서 벗어난 정도, 앞+ · 왼쪽+ mm)</span><br>
+        앞 <input type="number" step="0.5" id="cl_ma" style="width:60px"> 왼 <input type="number" step="0.5" id="cl_mb" style="width:60px">
+        <button class="b" onclick="if(confirm('마커 어긋남을 직접 바꿀까요? (보통은 위치 보정 탭 [마커 어긋남 재기]로 잼)'))clSet({mount_mm:[+$('cl_ma').value||0,+$('cl_mb').value||0]})">저장</button>
+        <div id="cl_last" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="row"><span id="cl_msg" class="sub"></span></div>
+  </div>
+  </div></details>
+</div>
+</section>
+<!-- ============ 캘리브레이션 ============ -->
+<section class="page" data-tab="캘리브레이션" data-group="준비">
+<div class="row">카메라 <select id="cal_cam" onchange="calRefresh()"><option value="top">top (위)</option><option value="wrist">wrist (손목, 관측 자세 고정 시)</option></select>
+  <span class="sub">자동 분류에 쓰는 카메라는 설정의 detect_camera</span></div>
+<div class="grid calgrid">
+  <div class="card">
+    <h2>1단계. 렌즈 왜곡 보정 (체커보드)</h2>
+    <ol class="help"><li>체커보드를 인쇄해 판에 붙여요 (설정: 내부 코너 수, 칸 크기 cm)</li>
+      <li>화면 여기저기(가장자리 포함), 여러 기울기로 놓고 <b>사진 추가</b> 15~20번</li>
+      <li><b>보정 계산</b> → 아래 화면이 곧게 펴지는지 확인</li></ol>
+    <div class="row"><button class="b p" onclick="calApi('/api/calib/board_capture')">사진 추가</button>
+      <select id="cal_model"><option value="fisheye">fisheye (광각·어안)</option><option value="pinhole">pinhole (일반)</option></select>
+      <button class="b g" onclick="calApi('/api/calib/board_compute',{model:cal_model.value})">보정 계산</button>
+      <button class="b" onclick="calApi('/api/calib/board_reset')">사진 초기화</button>
+      <button class="b" onclick="if(confirm('왜곡 보정과 기준점을 모두 지울까요?'))calApi('/api/calib/clear_intrinsics')">보정 삭제</button></div>
+    <div class="sub" id="cal_intr"></div>
+  </div>
+  <div class="card" id="cal_pts_card">
+    <h2>2단계. 좌표 기준점 (호모그래피)</h2>
+    <ol class="help"><li>로봇 베이스 회전축 바로 아래 = (0,0), 정면 = +x, 왼쪽 = +y (cm)</li>
+      <li>테이블에 점(테이프·스티커)을 6~12개 찍고 자로 실제 좌표를 재요. 작업 영역 전체에 고르게!</li>
+      <li>아래 화면에서 점을 <b>클릭</b> → x, y 입력 → <b>좌표 변환 계산</b></li>
+      <li>계산 후에는 화면을 클릭하면 그 지점의 좌표(cm)가 나와요 → 자로 검증</li></ol>
+    <div class="row"><b>클릭:</b> <span class="mono" id="cal_click">-</span>
+      x <input type="number" id="cal_x" step="0.1"> y <input type="number" id="cal_y" step="0.1">
+      <button class="b p" onclick="addPoint()">기준점 추가</button></div>
+    <div class="row"><button class="b g" onclick="calApi('/api/calib/compute_h')">좌표 변환 계산</button><span class="sub" id="cal_h"></span></div>
+    <table><thead><tr><th>#</th><th>u,v (px)</th><th>x,y (cm)</th><th>오차</th><th></th></tr></thead><tbody id="cal_pts"></tbody></table>
+  </div>
+  <div class="card" id="cal_view">
+    <h2>보정된 화면 (클릭해서 점 찍기)</h2>
+    <img class="cam clickimg" id="cal_img" onclick="calClick(event)">
+  </div>
+  <details class="more adv" style="grid-column:1/-1"><summary><b>추가 보정 (필요할 때만) — 색종이 실측 비교·구역 가르치기·물체 중심 높이·노출 고정</b></summary>
+  <div class="grid" style="margin-top:8px">
+  <div class="card">
+    <h2>색종이 중심 실측 비교 (카메라 오차 ↔ 팔 오차 나누기)</h2>
+    <div class="sub">색종이는 높이가 0이라, 자로 잰 중심과 대시보드가 계산한 중심의 차이 = <b>순수 카메라 좌표 오차</b>예요. 팔 IK 오차는 전체 오차에서 이걸 뺀 나머지.
+      로봇 베이스 축 기준, x = 앞(+), y = 왼쪽(+), cm. 팔은 안 움직여요.</div>
+    <table><thead><tr><th>구역</th><th>대시보드</th><th>자로 잰 x</th><th>자로 잰 y</th><th>차이</th></tr></thead><tbody id="zc_rows"></tbody></table>
+    <div class="row"><button class="b" onclick="loadZC()">구역 새로고침</button> <button class="b p" onclick="zcRun()">비교</button> <span id="zc_msg" class="sub"></span></div>
+  </div>
+  <div class="card">
+    <h2>구역 위치 가르치기 (팔로, 놓는 위치 정확도)</h2>
+    <ol class="help"><li>모터 활성 → 수동 조작(조이스틱)으로 그리퍼 끝을 <b>색종이 중심 바로 위</b>(2~4cm)에 맞춤 (중심에 작은 스티커가 있으면 쉬움)</li>
+      <li>그 재질 버튼 [이 위치 저장] → 놓을 때 이 위치를 카메라 위치보다 먼저 써요 (팔 자신의 좌표라 카메라·팔 오차가 같이 사라짐)</li>
+      <li>색종이를 옮기면 다시 저장하거나 삭제하세요. 토크 해제(손으로 옮김) 상태에서도 저장돼요</li></ol>
+    <table><tbody id="zt_rows"></tbody></table>
+    <div class="row"><label><input type="checkbox" id="zt_en" onchange="rulesSet('zone_teach.enabled',this.checked)"> 가르친 위치 사용</label>
+      <button class="b" onclick="if(confirm('가르친 위치를 모두 지울까요?'))api('/api/zone_teach/delete',{cat:'all'})">모두 삭제</button></div>
+  </div>
+  <div class="card">
+    <h2>물체 중심 높이 보정 (키 큰 물체가 옆으로 밀릴 때)</h2>
+    <div class="sub">위 카메라는 키 큰 물체를 바깥쪽으로 기울어져 보이게 해요. 마스크 중심을 물체 높이의 몇 배 높이로 볼지(기본 0.6)를 실측으로 맞춰요.
+      물체를 <b>자로 잰 자리</b>(가장자리 쪽일수록 정확)에 놓고 → 실시간 탭 물체 표의 번호와 x, y 입력 → <b>보정</b>. 물체·자리를 바꿔 2~3번 하면 중앙값으로 저장돼요.</div>
+    <div class="row">물체 # <input id="cf_i" size=3> x <input id="cf_x" size=4> y <input id="cf_y" size=4>
+      <button class="b p" onclick="api('/api/center_frac/fit',{index:+$('cf_i').value,x:+$('cf_x').value,y:+$('cf_y').value}).then(loadCF)">보정</button>
+      <button class="b" onclick="if(confirm('물체별 비율을 지우고 기본값으로?'))api('/api/center_frac/reset').then(loadCF)">초기화</button></div>
+    <div id="cf_now" class="sub"></div>
+  </div>
+  <div class="card">
+    <h2>카메라 노출·색 고정 / 밀림 검사</h2>
+    <ol class="help"><li>조명이 바뀌면 자동 노출 때문에 인식이 흔들려요. 실험 환경이 정해지면 <b>지금 값으로 고정</b> (재시작해도 유지)</li>
+      <li><b>좌표 변환 계산</b> 때 저장한 기준 사진과 지금 화면을 15초마다 비교해서, 카메라가 밀리면 빨간 경고</li></ol>
+    <div class="row">위 카메라 <button class="b g" onclick="api('/api/camera/lock',{cam:'top',lock:true})">지금 값으로 고정</button>
+      <button class="b" onclick="api('/api/camera/lock',{cam:'top',lock:false})">자동으로</button>
+      &nbsp; 손목 <button class="b g" onclick="api('/api/camera/lock',{cam:'wrist',lock:true})">고정</button>
+      <button class="b" onclick="api('/api/camera/lock',{cam:'wrist',lock:false})">자동</button></div>
+    <div class="row sub" id="lock_info"></div>
+    <div class="row"><button class="b" onclick="api('/api/calib/drift')">밀림 지금 검사</button>
+      <button class="b p" onclick="api('/api/calib/drift_fix')" title="밀린 만큼 좌표 변환을 고침 (3~20px)">밀림 보정 적용</button>
+      <button class="b" onclick="if(confirm('지금 화면을 새 기준으로 할까요? (카메라를 일부러 옮기고 기준점을 다시 찍었을 때만)'))api('/api/calib/ref_save')">지금 화면을 기준으로</button></div>
+    <div class="row sub">자동 밀림 보정은 12-08부터 기본 끔 — 물체·조명 변화를 밀림으로 잘못 볼 수 있어 경고만 해요. 밀렸다고 나오면 화면 확인 후 [밀림 보정 적용], 20px 넘게 밀렸으면 기준점을 다시 찍으세요 (설정 drift_autofix 로 다시 켤 수 있음).</div>
+    <div class="row" id="drift_info"></div>
+  </div>
+  </div></details>
+</div>
+</section>
+<!-- ============ 역기구학 ============ -->
+<section class="page" data-tab="위치 보정">
+<div class="jbar"></div>
+<div class="grid">
+  <div class="card" style="grid-column:span 2" id="plc_card"><h2>놓고 보기 보정 (추천) — 팔이 물체를 자리마다 놓고 위 카메라로 실제 위치를 잼</h2>
+    <div class="sub">판 위에 보정용 물체 <b>하나만</b> 두세요 (뒤집힌 요플레 컵 추천 — 안 구르고 둥글어 중심이 정확). 팔이 집어서 12곳에 차례로 놓고, 초기 자세에서 위 카메라로
+      실제 놓인 자리를 잽니다. 1차는 보정 없이(원래 오차), 2차는 1차 보정을 켠 채 남은 차이를 더해요. 끝나면 보정표에 자동 적용 (직접 입력한 점은 유지, [되돌리기] 가능). 약 6~8분.
+      마커·팔 치수 맞춤이 필요 없고, 실제로 집고 놓는 높이에서 카메라+팔 오차를 한꺼번에 잽니다.</div>
+    <div class="row">물체 <select id="plc_obj"><option value="yogurt_cup">요플레 (뒤집어 놓기)</option><option value="carton">종이팩 (세워 놓기)</option><option value="yakult">야쿠르트 (세워 놓기)</option></select>
+      차수 <select id="plc_pass"><option value="2">2회 (추천)</option><option value="1">1회</option><option value="3">3회</option></select>
+      <button class="b p" onclick="plcStart()">놓고 보기 시작</button> <button class="b r" onclick="api('/api/placecal/stop').then(j=>{flash(j.msg);plcPoll()})">정지</button>
+      <button class="b" onclick="if(confirm('놓고 보기 전 보정표로 되돌릴까요?'))api('/api/placecal/undo').then(j=>{flash(j.msg);plcPoll()})">되돌리기</button></div>
+    <div class="row" id="plc_state"></div><table id="plc_tab"></table><div class="sub" id="plc_log" style="max-height:140px;overflow:auto;white-space:pre-line"></div></div>
+  <div class="card">
+    <h2>역기구학 오차 보정표</h2>
+    <ol class="help"><li>IK 테스트에서 <b>오차 보정 적용 끄고</b> z=2~3cm 로 <b>계산 + 이동</b> (목표 x,y 가 아래에 자동 입력)</li>
+      <li>그리퍼 끝 바로 아래 테이블 위치를 자로 재서 <b>실제 x, y</b> 입력 → 저장</li>
+      <li>작업 영역에 고르게 8~15곳. 이후 모든 이동에 자동 적용 (거리 가중 평균)</li></ol>
+    <div class="row">목표 x <input type="number" id="ic_tx" step="0.1"> y <input type="number" id="ic_ty" step="0.1"></div>
+    <div class="row">실제 x <input type="number" id="ic_mx" step="0.1"> y <input type="number" id="ic_my" step="0.1">
+      <button class="b p" onclick="icAdd()">보정점 저장</button></div>
+    <div class="row"><label><input type="checkbox" id="ic_on" onchange="api('/api/config',{ik_correction:this.checked})"> 자동 분류·이동에 보정 적용</label>
+      <button class="b" onclick="if(confirm('보정점을 모두 지울까요?'))api('/api/ikcorr/clear')">모두 삭제</button></div>
+    <table><thead><tr><th>#</th><th>목표 x,y</th><th>오차 (cm)</th><th></th></tr></thead><tbody id="ic_list"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>IK 테스트</h2>
+    <div class="row">x <input type="number" id="ik_x" value="18"> y <input type="number" id="ik_y" value="0"> z <input type="number" id="ik_z" value="10">
+      pitch <select id="ik_p"><option>auto</option></select></div>
+    <div class="row"><button class="b" onclick="ikTest(false)">계산만</button><button class="b p" onclick="ikTest(true)">계산 + 이동</button>
+      <label class="sub"><input type="checkbox" id="ik_corr"> 오차 보정 적용</label></div>
+    <pre class="mono sub" id="ik_out"></pre>
+    <ol class="help"><li>먼저 <b>계산만</b>으로 각도가 그럴듯한지 확인</li><li>그리퍼 끝 아래에 자를 대고 (x, y, z)가 맞는지 확인 → 틀리면 링크 길이·sign·offset 조정</li>
+      <li>낮은 z부터 시험하지 말고 z=10 이상에서 시작하세요</li></ol>
+  </div>
+  <div class="card" style="grid-column:span 2"><h2>손목 방향 맞추기 (핑크 선 = 실제 손가락 방향)</h2>
+    <ol class="help"><li>모터 켜고 <b>[① 좌우 시험]</b> → 그리퍼가 (15, 0) 위 8cm 로 가고, 위 카메라 화면에 굵은 핑크 선이 그려져요. <b>[그리퍼 닫기]</b>로 손가락을 모은 뒤, 두 손가락이 <b>핑크 선 위</b>에 놓이는지 봐요</li>
+      <li>90° 어긋나 있으면 <b>[+90°]</b> (그래도 어긋나면 [−90°]). 몇 도만 비뚤면 [+5°]/[−5°]</li>
+      <li>맞으면 <b>[② 45° 시험]</b> → 대각선 핑크 선과 맞는지. 거꾸로 기울면(선과 ㄱ자 반대) <b>[회전 방향 반대로]</b> 후 ①부터 다시</li>
+      <li>①·② 둘 다 맞으면 끝 (설정에 바로 저장됨). 자동 집기도 같은 계산이라 물체 위 핑크 선과 맞게 돼요</li></ol>
+    <div class="row"><button class="b g" onclick="api('/api/wrist_cal',{test:'tan'})">① 좌우 시험</button>
+      <button class="b g" onclick="api('/api/wrist_cal',{test:'diag'})">② 45° 시험</button>
+      <button class="b" onclick="api('/api/wrist_cal',{adj:90})">+90°</button> <button class="b" onclick="api('/api/wrist_cal',{adj:-90})">−90°</button>
+      <button class="b" onclick="api('/api/wrist_cal',{adj:5})">+5°</button> <button class="b" onclick="api('/api/wrist_cal',{adj:-5})">−5°</button>
+      <button class="b" onclick="api('/api/wrist_cal',{adj:'flip'})">회전 방향 반대로</button>
+      <button class="b" onclick="api('/api/wrist_cal',{grip:150})">그리퍼 닫기</button> <button class="b" onclick="api('/api/wrist_cal',{grip:CFG.gripper_open||60})">그리퍼 열기</button>
+      <button class="b" onclick="api('/api/wrist_cal/off')">선 끄기</button></div>
+    <div class="sub">화면에서 손가락이 안 보이면 <b>로봇 뒤에 서서 직접</b> 보세요: ① 좌우 시험 = 두 손가락이 <b>왼쪽·오른쪽</b>에 있어야 (앞·뒤에 있으면 90° 어긋남) / ② 45° 시험 = <b>왼쪽 앞·오른쪽 뒤</b>에 있어야 (오른쪽 앞·왼쪽 뒤면 회전 방향 반대)</div>
+  </div>
+  <details class="more adv" style="grid-column:1/-1"><summary><b>고급 · 예전 방식 — 마커 자동 보정·링크 길이·손목 카메라 미세 보정 (평소엔 안 써요. 마커 ② 팔 치수·④ 테이블 높이 적용은 막혀 있음)</b></summary>
+  <div class="grid" style="margin-top:8px">
+  <div class="card" style="grid-column:span 2"><h2>자동 위치 보정 (그리퍼 위 ArUco 마커) — 12-08: 확인용 (② 팔 치수 맞춤·④ 테이블 높이 적용은 막음)</h2>
+    <ol class="help"><li><a href="/download/aruco_marker.pdf">⬇ 마커 PDF</a> 출력(실제 크기) → <b>50mm 마커</b>(먼 곳에서 기울어져도 잘 보임, 손목보다 크면 두꺼운 판지에 붙여 수평하게)를 잘라 <b>그리퍼 위, 그리퍼 축 위에</b> 붙이고 그리퍼 끝(쥐는 점)~마커 중심 거리를 재서 아래 <b>dz</b> 에 입력 → 아래 <b>[마커 어긋남 재기]</b> 카드를 먼저 하고 격자 측정</li>
+      <li><b>마커 인식 확인</b> → <b>① 격자 측정</b> (팔이 2개 높이 × 격자를 스스로 돌며 위 카메라로 실제 위치 측정, 약 3~5분)</li>
+      <li><b>② 팔 치수 맞춤 계산 → 적용</b> → 격자 측정 한 번 더 → <b>③ 보정표에 적용</b> (남은 작은 오차)</li>
+      <li><b>④ 테이블 높이 측정</b>: 그리퍼를 닫고 천천히 내려가 닿는 높이 → d1 보정 (위 카메라는 높이를 못 재서 필요)</li></ol>
+    <div class="row">마커 ID <input type="number" id="ac_id" style="width:56px"> dz <input type="number" step="0.1" id="ac_dz" style="width:64px">cm
+      격자 <input type="number" id="ac_grid" min="3" max="7" style="width:56px"> 높이 <input id="ac_h" type="hidden"><span id="ac_h_ui" class="chips"></span>
+      <button class="b" onclick="acSave()">설정 저장</button> <button class="b" onclick="acCheck()">마커 인식 확인</button></div>
+    <div class="row"><label><input type="checkbox" id="ac_cap"> <b>마커 상자(캡) 사용</b></label> 면 한 변 <input type="number" id="ac_capf" style="width:60px">mm
+      <a class="b" href="/download/aruco_cap.pdf">⬇ 마커 상자 전개도 PDF</a>
+      <span class="sub">위 + 옆 4면(ID 0 · 2~5)에 마커 → 팔이 어디 있든 보이는 면으로 잼. 접어서 그리퍼 등에 붙이고 dz = 손끝 ~ 윗면 중심</span></div>
+    <div class="row"><span id="ac_check" class="sub">마커 인식 확인 결과가 여기에 남아요</span></div>
+    <div class="row"><button class="b" onclick="api('/api/autocal/start',{kind:'corners'})">구석 미리 확인 (1분)</button>
+      <span class="sub">격자 측정 전에 왼쪽·오른쪽 먼 곳·가까운 곳·가운데 5곳에서 마커가 보이는지 먼저 확인 (결과는 맨 위 줄·진행 칸)</span></div>
+    <div class="row"><button class="b g" onclick="api('/api/autocal/start',{kind:'grid'})">① 격자 측정</button>
+      <button class="b" onclick="api('/api/autocal/fit').then(loadAC)">② 팔 치수 맞춤 계산</button>
+      <button class="b p" onclick="if(confirm('맞춘 팔 치수(a2, a3, a4, offset)를 적용할까요? 예전 자동 보정점은 지워져요'))api('/api/autocal/apply_fit').then(loadAC)">② 적용</button>
+      <button class="b p" onclick="api('/api/autocal/apply_table').then(loadAC)">③ 보정표에 적용</button>
+      <button class="b g" onclick="api('/api/autocal/start',{kind:'probe'})">④ 테이블 높이 측정</button>
+      <button class="b p" onclick="api('/api/autocal/apply_d1').then(loadAC)">④ d1 적용</button>
+      <button class="b" onclick="api('/api/autocal/start',{kind:'repeat'})">반복 정확도 시험</button>
+      <button class="b r" onclick="api('/api/autocal/stop')">정지</button></div>
+    <div class="row"><span class="big" id="ac_phase">대기</span></div>
+    <div style="display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:12px;align-items:start">
+      <div id="ac_map"></div><div id="ac_info" class="sub"></div></div>
+  </div>
+  <div class="card" style="grid-column:span 2"><h2>마커 어긋남 재기 (마커 중심이 그리퍼 축에서 벗어난 정도)</h2>
+    <ol class="help"><li><a href="/download/aruco_target.pdf">⬇ 표적 PDF</a> 를 <b>실제 크기(100%)</b>로 출력 → 마커 한 변이 40mm 인지 자로 확인 → 마커와 십자가 <b>한 조각에 같이</b> 있게(잘라도 됨) 로봇 앞 12~20cm 에 평평하게 테이프로 고정</li>
+      <li>팔을 <b>초기 자세</b>로 치우고 <b>[① 표적 찾기]</b> → 십자 위치가 계산돼요</li>
+      <li><b>[② 표적 위로]</b> → 손가락을 모은 채 십자 위 1cm 로 와요. 옆·앞에서 눈높이를 낮춰 보며 <b>모은 손끝이 십자 가운데 바로 위</b>에 오게 미세 이동 (1mm·5mm)</li>
+      <li>맞으면 <b>[③ 재기]</b>. 종이를 다른 자리(왼쪽·오른쪽)로 옮겨 ①~③ 을 2~3번 더 → <b>[④ 평균 적용]</b></li>
+      <li>적용 후에 [구석 미리 확인] → ① 격자 측정 → 보정표 순서로 진행 (어긋남을 먼저 재야 보정표에 안 섞여요). 마커를 다시 붙이면 [기록 지우고 0으로] 후 다시</li></ol>
+    <div class="row"><button class="b" onclick="mnt('/api/mount/target')">① 표적 찾기</button>
+      <button class="b g" onclick="mnt('/api/mount/go')">② 표적 위로</button>
+      <button class="b p" onclick="mnt('/api/mount/measure')">③ 재기</button>
+      <button class="b p" onclick="if(confirm('측정 평균을 마커 어긋남으로 적용할까요?'))mnt('/api/mount/apply')">④ 평균 적용</button>
+      <button class="b" onclick="mnt('/api/mount/clear')">기록 지우기</button>
+      <button class="b r" onclick="if(confirm('기록을 지우고 어긋남을 0으로 할까요? (마커를 새로 붙였을 때)'))mnt('/api/mount/clear',{zero:1})">기록 지우고 0으로</button></div>
+    <div class="row">표적을 올려놓은 높이 <input type="number" step="0.1" id="mnt_h" style="width:64px">cm
+      <button class="b" onclick="api('/api/config',{aruco:{target_h_cm:+$('mnt_h').value||0}})">저장</button>
+      <span class="sub">테이블 위면 0. 평평한 4cm 높이 상자·책 위에 두면 종이팩 집는 자세와 같아져 더 정확해요</span></div>
+    <div class="row">미세 이동 (로봇이 바라보는 방향 기준):
+      <span id="mnt_step" class="chips"></span>
+      <button class="b" onclick="mjog(1,0,0)">앞 (멀리)</button> <button class="b" onclick="mjog(-1,0,0)">뒤 (가까이)</button>
+      <button class="b" onclick="mjog(0,1,0)">왼쪽</button> <button class="b" onclick="mjog(0,-1,0)">오른쪽</button>
+      <button class="b" onclick="mjog(0,0,1)">위</button> <button class="b" onclick="mjog(0,0,-1)">아래</button></div>
+    <div class="row"><span id="mnt_msg" class="sub">결과가 여기에 남아요</span></div>
+    <div class="row"><span id="mnt_info" class="sub"></span></div>
+  </div>
+  <div class="card">
+    <h2>링크 길이 / 방향 (cm)</h2>
+    <ol class="help"><li>d1: 테이블 → 2번(어깨) 축 높이</li><li>a2: 2번 축 → 3번 축</li><li>a3: 3번 축 → 4번 축</li><li>a4: 4번 축 → 그리퍼 끝(잡는 지점)</li>
+      <li>sign: 각 서보가 + 방향으로 돌 때 각도 증가 방향 (반대면 -1). 아래 테스트로 확인</li></ol>
+    <div id="kin_form"></div>
+    <div class="row"><button class="b p" onclick="saveKin()">저장</button>
+      <button class="b" onclick="readUrdf()">Pi의 URDF에서 치수 읽기</button></div>
+    <div id="urdf_out" class="sub"></div>
+  </div>
+  <div class="card">
+    <h2>손목 카메라 미세 보정</h2>
+    <ol class="help"><li>물체 하나를 놓고 실시간 탭에서 <b>위로</b> (또는 패드로 물체 바로 위 접근 높이)</li>
+      <li>패드로 그리퍼가 물체 <b>정중앙</b> 위에 오게 맞춘 뒤 → <b>목표 위치 저장</b></li>
+      <li><b>이동량 측정</b> → 팔이 1.5cm씩 두 방향으로 움직이며 화면 이동량(J)을 재요</li>
+      <li>물체를 조금 옮겨 놓고 <b>보정 시험</b> → 오차가 줄어드는지 확인</li></ol>
+    <div class="row"><button class="b p" onclick="api('/api/align/set_target')">목표 위치 저장</button>
+      <button class="b p" onclick="if(confirm('팔이 조금씩 움직여요'))api('/api/align/calibrate')">이동량 측정 (J)</button>
+      <button class="b g" onclick="api('/api/align/test')">보정 시험</button></div>
+    <div class="row"><label><input type="checkbox" id="wa_on" onchange="api('/api/config',{wrist_align:{enabled:this.checked}})"> 자동 분류·집기 시험·위로 에서 사용</label></div>
+    <div class="sub mono" id="wa_info"></div>
+    <img class="cam" data-src="/stream/wrist?overlay=1" style="max-width:360px;margin-top:6px">
+  </div>
+  </div></details>
+</div>
+</section>
+<!-- ============ 수동 조작 ============ -->
+<section class="page" data-tab="수동 조작">
+<div class="jbar"></div>
+<div class="grid">
+  <div class="card"><h2>손목 카메라</h2><img class="cam" data-src="/stream/wrist?overlay=1"></div>
+  <div class="card">
+    <h2>서보 (슬라이더)</h2><div id="servos"></div>
+    <div class="row"><button class="b" onclick="api('/api/gripper',{action:'open'})">그리퍼 열기</button>
+      <input type="number" id="gclose" value="150"><button class="b" onclick="api('/api/gripper',{action:'close',angle:+gclose.value})">그리퍼 닫기</button></div>
+    <div class="row sub">끝점(FK): <span class="mono" id="tip"></span></div>
+    <h2 style="margin-top:12px">게임패드</h2>
+    <div class="row sub">① 맨 위 <b>모터 활성화</b> ② 🎮 입력 선택 — <b>브라우저 패드</b>: 이 PC에 꽂은 패드 (버튼 한 번 눌러 인식), <b>Pi 조이스틱</b>: 로봇(Pi)에 꽂은 USB 수신기. 이동량은 맨 위 step(°).</div>
+    <div class="sub">왼쪽 스틱 = 1·2번, L1/L2 = 3번, R1/R2 = 4번, NUM2/NUM4·오른스틱 좌우 = 5번, NUM1/NUM3·오른스틱 상하 = 6번(그리퍼)</div>
+  </div>
+  <div class="card">
+    <h2>로봇 상태 (실측)</h2>
+    <table><thead><tr><th></th><th>J1 베이스</th><th>J2 어깨</th><th>J3 팔꿈치</th><th>J4 손목</th><th>J5 회전</th><th>J6 그리퍼</th></tr></thead>
+      <tbody><tr><td class="sub">명령</td><td class="mono" id="hc1"></td><td class="mono" id="hc2"></td><td class="mono" id="hc3"></td><td class="mono" id="hc4"></td><td class="mono" id="hc5"></td><td class="mono" id="hc6"></td></tr>
+      <tr><td class="sub">실측</td><td class="mono" id="ha1"></td><td class="mono" id="ha2"></td><td class="mono" id="ha3"></td><td class="mono" id="ha4"></td><td class="mono" id="ha5"></td><td class="mono" id="ha6"></td></tr></tbody></table>
+    <div class="row" id="h_stat"></div>
+    <div class="row"><button class="b" onclick="api('/api/arm/read')">지금 실측</button>
+      <button class="b" onclick="if(confirm('토크를 풀면 팔이 처질 수 있어요. 손으로 받쳤나요?'))api('/api/torque',{on:false})">토크 해제 (손으로 시연)</button>
+      <button class="b g" onclick="api('/api/torque',{on:true})">토크 켜기</button></div>
+    <details><summary class="sub">RAW 측정 및 오류 상세</summary><pre class="mono sub" id="h_raw" style="white-space:pre-wrap"></pre></details>
+    <div class="sub">명령과 실측이 계속 5° 이상 차이 나면 그 관절이 막혀 있거나 무게 때문에 처진 거예요.</div>
+  </div>
+  <div class="card">
+    <h2>조이스틱 / 시스템 로그</h2>
+    <div class="mono sub" id="joy_raw"></div>
+    <div class="logbox" id="sys_log"></div>
+  </div>
+  <div class="card">
+    <h2>초기 자세</h2>
+    <div class="row"><button class="b p" onclick="if(confirm('지금 자세를 초기 자세로 저장할까요?'))api('/api/init/save')">현재 자세를 초기 자세로 저장</button>
+      <button class="b" onclick="api('/api/init/go')">초기 자세로 이동</button></div>
+    <div class="row sub" id="init_info"></div>
+    <div class="row"><label><input type="checkbox" id="init_onstart" onchange="api('/api/config',{move_to_init_on_start:this.checked})"> 대시보드 켤 때 초기 자세로 이동</label></div>
+    <div class="row"><label><input type="checkbox" id="init_after" onchange="api('/api/config',{return_to_init_after_auto:this.checked})"> 자동 분류 끝나면 초기 자세로 복귀 (끄면 home)</label></div>
+    <div class="sub">맨 위 ⟲ 초기 자세 버튼으로 어느 탭에서나 돌아갈 수 있어요.</div>
+  </div>
+  <div class="card">
+    <h2>자세 저장 / 이동</h2>
+    <div class="row"><select id="pose_name"><option>init</option><option>home</option><option>drop_paper</option><option>drop_vinyl</option><option>drop_plastic</option><option>carry</option><option value="__new">새 자세 (자동 이름)</option></select><button class="b p" onclick="savePose()">현재 자세 저장</button></div>
+    <datalist id="pose_suggest"><option value="init"><option value="home"><option value="drop_paper"><option value="drop_vinyl"><option value="drop_plastic"><option value="carry"></datalist>
+    <ol class="help"><li><b>home</b>: 위 카메라 시야를 가리지 않는 자세 (자동 분류 시작·관측 자세)</li>
+      <li><b>drop_paper / drop_vinyl / drop_plastic</b>: 각 색종이 위 약 10cm</li>
+      <li><b>carry</b> (선택): 높이 든 경유 자세 → 설정의 carry_pose 에 이름 입력</li></ol>
+    <table><tbody id="poses"></tbody></table>
+  </div>
+</div>
+</section>
+<!-- ============ 데이터 수집 (인식 + 사진 + 관절값) ============ -->
+<section class="page" data-tab="데이터 수집" data-group="학습·분석">
+<div class="jbar"></div>
+<div class="grid">
+  <div class="card"><h2>위 카메라 <span class="sub" id="dc_top_tag"></span></h2><img class="cam" data-src="/stream/top?overlay=1"></div>
+  <div class="card"><h2>손목 카메라 <span class="sub" id="dc_wrist_tag"></span></h2><img class="cam" data-src="/stream/wrist?overlay=1"></div>
+  <div class="card">
+    <h2>물체 인식</h2>
+    <div class="row">인식 카메라 <select id="dc_detcam" onchange="api('/api/config',{detect_camera:this.value})"><option value="top">top (위)</option><option value="wrist">wrist (손목)</option></select>
+      신뢰도 <input type="range" id="dc_conf" min="0.1" max="0.9" step="0.05" onchange="api('/api/config',{conf:+this.value})"><span class="mono" id="dc_conf_v"></span></div>
+    <div class="sub" id="dc_det_info"></div>
+    <table><thead><tr><th>#</th><th>물체</th><th>종류</th><th>신뢰도</th><th>x,y (cm)</th></tr></thead><tbody id="dc_objs"></tbody></table>
+    <div class="row sub">관절 명령값: <span class="mono" id="dc_cmd"></span></div>
+    <div class="sub">팔 조작: 맨 위 모터 활성화 + 🎮 입력 선택 (어느 탭에서나 동작)</div>
+  </div>
+  <div class="card">
+    <h2>사진 저장 (인식 학습용)</h2>
+    <div class="row">물체 <select id="ph_cls"></select> <input id="ph_custom" placeholder="새 이름 (선택)" style="width:120px"></div>
+    <div class="row">카메라 <select id="ph_cam"><option value="top">top</option><option value="wrist">wrist</option><option value="both">둘 다</option></select>
+      <button class="b p" onclick="savePhoto()">📷 사진 저장 (S / Space)</button></div>
+    <div class="sub">같은 순간의 관절값도 json 으로 같이 저장돼요. 저장 위치: ~/recycle_project/data/photos/&lt;물체&gt;/&lt;카메라&gt;/</div>
+    <table><thead><tr><th>물체</th><th>top</th><th>wrist</th></tr></thead><tbody id="ph_counts"></tbody></table>
+    <div class="row"><a class="b" href="/download/photos.zip?cam=top">⬇ top 사진 zip</a> <a class="b" href="/download/photos.zip?cam=wrist">⬇ wrist 사진 zip</a></div>
+  </div>
+  <div class="card">
+    <h2>영상 + 관절값 연속 기록 (프레임 단위 저장)</h2>
+    <div class="row">속도 <select id="jl_hz"><option value="0">최대 (카메라 새 프레임마다)</option><option value="30">30Hz</option><option value="15">15Hz</option><option value="10">10Hz</option><option value="5">5Hz</option><option value="2">2Hz (YOLO 사진용)</option><option value="1">1Hz</option></select> <span class="sub" id="jl_period"></span></div>
+    <div class="row">카메라 (따로 저장): <label><input type="checkbox" id="jl_top" checked> top</label> <label><input type="checkbox" id="jl_wrist" checked> wrist</label>
+      · 저장 방식 <select id="jl_fmt"><option value="jpg">이미지 (JPG)</option><option value="video">영상 (AVI)</option><option value="mp4">영상 (MP4)</option></select>
+      <button class="b" onclick="api('/api/extract_frames',{kind:'logs'})">🎞 영상 → 프레임 (전체)</button></div>
+    <div class="row"><label><input type="checkbox" id="jl_read" checked> 실측 서보 각도 빠르게 측정 (약 10~15Hz, 사이 프레임은 마지막 실측값)</label></div>
+    <div class="row"><label><input type="checkbox" id="jl_und" checked> 렌즈 왜곡 편 화면으로 저장 (인식 화면과 같음 — <b>YOLO 학습 사진은 꼭 켜기</b>)</label></div>
+    <div class="row">이름표 <input id="jl_label" placeholder="예: carton_grasp" style="width:140px">
+      <button class="b g" onclick="jlStart()">● 기록 시작</button></div>
+    <div class="row"><b>기록 중 표시</b> (계속 녹화): <button class="b g" onclick="api('/api/jointlog/mark',{event:'성공'})">✅ 성공 (O)</button>
+      <button class="b r" onclick="api('/api/jointlog/mark',{event:'실패'})">❌ 실패 (P)</button></div>
+    <div class="row"><b>끝내기</b>: <button class="b p" onclick="api('/api/jointlog/stop',{result:'success'})">성공 종료</button>
+      <button class="b r" onclick="api('/api/jointlog/stop',{result:'fail'})">실패 종료</button>
+      <button class="b" onclick="api('/api/jointlog/stop')">■ 그냥 정지·저장</button></div>
+    <div class="row" id="jl_status"></div>
+    <div class="sub">성공/실패 표시는 joints.csv 의 event 열(그 순간 프레임)과 meta.json 에 남아요. 한 번 녹화로 여러 번 시도할 때 시도마다 눌러 주세요.</div>
+    <div class="sub">저장: ~/recycle_project/data/joint_logs/log_…/ → top/000000.jpg, wrist/000000.jpg (같은 번호 = 같은 순간), joints.csv (프레임마다 명령 cmd1~6 + 실측 read1~6 + 카메라 시각). YOLO 학습용 사진도 여기서 대량으로 뽑을 수 있어요.</div>
+    <table><thead><tr><th>기록</th><th>프레임</th><th>fps</th><th>초</th><th>결과</th><th></th></tr></thead><tbody id="jl_list"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>YOLO 학습 데이터셋 내보내기 (Roboflow 업로드용)</h2>
+    <ol class="help"><li>연속 기록(왜곡 편 화면)·📷 사진을 모아 <b>거의 같은 사진을 빼고</b></li>
+      <li><b>녹화 묶음 단위로</b> train / valid / test 를 나눠 (연속 사진이 학습·검증에 섞여 점수가 부풀지 않게)</li>
+      <li>(선택) 지금 인식 모델로 <b>사전 라벨</b>(YOLO 분할 txt)을 붙여 zip 으로 → Roboflow 에 그대로 끌어다 놓기 → 틀린 것만 고치기</li></ol>
+    <div class="row">사진 <select id="dx_src"><option value="both">연속 기록 + 사진</option><option value="logs">연속 기록만</option><option value="photos">사진만</option></select>
+      카메라 <select id="dx_cam"><option value="top">top</option><option value="wrist">wrist</option><option value="both">둘 다</option></select>
+      <span title="연속 기록에서 N장마다 1장">간격 <select id="dx_every"><option value="1">전부</option><option value="2">2장마다</option><option value="5">5장마다</option></select></span></div>
+    <div class="row"><label><input type="checkbox" id="dx_pre" checked> 사전 라벨 붙이기</label> 신뢰도 <input id="dx_conf" type="number" step="0.05" min="0.05" max="0.95" value="0.35" style="width:60px">
+      중복 기준 <select id="dx_dd"><option value="4">엄격 (거의 같은 것만)</option><option value="6" selected>보통</option><option value="10">느슨 (비슷한 것도 뺌)</option></select>
+      <label><input type="checkbox" id="dx_raw"> 왜곡 보정 없는 예전 기록도 포함</label></div>
+    <div class="row"><button class="b p" onclick="dxStart()">📦 내보내기</button> <button class="b" onclick="api('/api/dataset/stop')">중단</button>
+      <a class="b" id="dx_dl" href="/download/yolo_dataset.zip" style="display:none">⬇ yolo_dataset.zip</a></div>
+    <div class="row sub" id="dx_msg"></div>
+    <div class="sub">zip 구조: train/ valid/ test/ (images, labels) + data.yaml (클래스 이름 = 지금 모델 순서). Roboflow 업로드 시 폴더로 분할을 그대로 인식해요. 사전 라벨은 <b>틀린 것이 섞여 있으니 Roboflow 에서 모두 확인</b>하세요. 검출이 없던 사진은 라벨 없이 들어가요.</div>
+  </div>
+</div>
+</section>
+<!-- ============ ACT ============ -->
+<section class="page" data-tab="ACT 시연">
+<div class="jbar"></div>
+<div class="grid">
+  <div class="card"><h2>손목 카메라</h2><img class="cam" data-src="/stream/wrist?overlay=1"></div>
+  <div class="card">
+    <h2>시연 녹화 (영상 → 프레임 단위 저장)</h2>
+    <ol class="help"><li><b>집기만</b>: 아래 <b>검출된 물체</b> 표의 <b>위로</b> → 녹화 시작 → 내려가서 잡고 들기 → 성공 종료</li>
+      <li><b>전체(집기→놓기)</b>: 녹화 시작 시 초기 자세로 자동 이동 → 집어서 목적지 색종이에 놓기 → 성공 종료 → 자동 복귀 (full ACT 비교 실험용)</li>
+      <li>자동 이동 중 조이스틱을 건드리면 이동이 취소돼요. 손으로 시연하려면 <b>토크 해제</b> 후 녹화 (실측 각도가 저장됨)</li></ol>
+    <div class="row">작업 <select id="rec_task"><option value="grasp">집기만 (ACT 집기)</option><option value="full">전체 (집기→놓기)</option></select>
+      물체 <select id="rec_obj" onchange="recDest()"></select>
+      목적지 <select id="rec_dest"><option value="">자동 (물체에 맞춤)</option><option value="paper">종이</option><option value="vinyl">비닐</option><option value="plastic">플라스틱</option></select></div>
+    <div class="row">저장 속도 <select id="rec_hz"><option value="0">최대 (카메라 새 프레임마다)</option><option value="30">30Hz</option><option value="15">15Hz</option><option value="10">10Hz</option></select>
+      <label><input type="checkbox" id="rec_top" checked> 위 카메라도 따로 저장</label></div>
+    <div class="row">저장 방식 <select id="rec_fmt"><option value="jpg">프레임마다 이미지 (JPG)</option><option value="video">영상 (AVI·MJPG, 나중에 프레임으로 쪼갬)</option><option value="mp4">영상 (MP4, 가장 작음·약간 손실)</option></select>
+      <span class="sub">영상: 파일 수가 적어 SD카드 쓰기 부담↓, 다운로드 빠름. 학습 노트북은 영상을 바로 읽어요</span></div>
+    <div class="row"><label><input type="checkbox" id="rec_ainit" checked> 시작 전 초기 자세로 (전체 작업)</label> <label><input type="checkbox" id="rec_aret" checked> 성공 후 초기 자세 복귀</label></div>
+    <div class="row"><button class="b g" onclick="recStart()">● 녹화 시작 (R)</button>
+      <button class="b p" onclick="api('/api/record/stop',{success:true})">성공 종료 (Enter)</button>
+      <button class="b" onclick="api('/api/record/stop',{success:false})">실패 종료 (F)</button>
+      <button class="b r" onclick="api('/api/record/discard')">버리기 (X)</button>
+      <button class="b" onclick="api('/api/init/go')">초기 자세로 (복구)</button></div>
+    <div class="row" id="rec_info"></div>
+    <div class="row sub">현재 행동 (선택, 키 0~6):</div>
+    <div class="row" id="rec_phases"></div>
+    <div class="row sub" id="rec_counts"></div>
+    <div class="row"><a class="b" href="/download/episodes.zip?success_only=1">⬇ 성공 시연 zip</a> <a class="b" href="/download/episodes.zip?success_only=1&with_top=0">⬇ 손목만 (작게)</a>
+      <button class="b" onclick="api('/api/extract_frames',{kind:'episodes'})" title="영상으로 저장한 에피소드를 frames/, top/ 이미지로">🎞 영상 → 프레임으로 쪼개기 (전체)</button></div>
+    <div class="sub">에피소드 폴더: frames/ (손목, B2 학습 입력) · top/ (위 카메라) · joints.csv (프레임별 명령·실측 관절값, 카메라 시각) · data.csv (B2 형식 + phase)</div>
+    <table><thead><tr><th>에피소드</th><th>물체</th><th>작업·목적지</th><th>시작 위치</th><th>프레임</th><th>성공</th><th></th></tr></thead><tbody id="eps"></tbody></table>
+  </div>
+  <div class="card"><h2>검출된 물체 (시연 시작 위치로)</h2>
+    <div class="sub"><b>위로</b> = 물체 위 접근 (손목 미세 보정은 켰을 때만) — ACT 시연 시작 자세. 누르면 위 '물체' 칸도 그 물체로 맞춰져요 → 바로 <b>녹화 시작 (R)</b></div>
+    <table><thead><tr><th>#</th><th>물체</th><th>종류</th><th>신뢰도</th><th>x,y (cm)</th><th>영역</th><th></th></tr></thead><tbody id="act_objs"></tbody></table>
+    <div class="sub">실시간 자동 탭의 물체 표와 같은 목록이에요. 팔이 위 카메라를 가리면 목록이 멈춰요 (초기 자세로 비켜 주세요)</div>
+  </div>
+  <div class="card" style="grid-column:span 2"><h2>시연 품질 자동 검사</h2>
+    <div class="sub">녹화를 멈출 때마다 자동 검사해요. 실제 사례에서 ACT 실패 원인 1위는 모델이 아니라 데이터였어요:
+      <b>그리퍼를 끝까지 안 닫은 시연</b>(→ 다가가기만 하고 안 집음), <b>멈춰 있는 프레임이 많은 시연</b>(→ 가만히 있기를 배움), 관절 튐.
+      목표: 물체마다 깨끗한 시연 50개↑, 분포 지도 칸마다 고르게.</div>
+    <div class="row"><button class="b" onclick="loadQA(0)">새로고침</button><button class="b" onclick="loadQA(1)">전부 다시 검사</button>
+      <button class="b r" onclick="if(confirm('나쁨·실패 시연을 bad_episodes/ 로 옮길까요? (지우지 않아요)'))api('/api/episodes/drop_bad').then(()=>loadQA(0))">나쁜 시연 학습에서 빼기</button>
+      <span id="qa_sum" class="sub"></span></div>
+    <div id="qa_obj" class="row"></div>
+    <div class="sub"><b>성공 확인</b>: 그리퍼 닫힘 각도는 '실제로 잡음'과 달라요 (물체에 닿아 일찍 멈춘 좋은 시연도 있음). 각 시연의 [확인] 을 눌러 <b>닫히는 순간과 들어 올린 직후</b> 화면을 보고 성공/실패를 표시하세요. 학습 노트북은 성공 표시된 시연만 씁니다.</div>
+    <div id="qa_view" style="display:none;margin:6px 0;padding:6px;border:1px solid var(--line);border-radius:8px"></div>
+    <div style="max-height:260px;overflow:auto"><table><thead><tr><th></th><th>시연</th><th>물체</th><th>초</th><th>멈춤</th><th>그리퍼</th><th>성공</th><th>문제</th></tr></thead><tbody id="qa_list"></tbody></table></div>
+  </div>
+  <div class="card"><h2>ACT 실행 상태</h2>
+    <div class="sub">모델: ACT 방식(행동 묶음 예측)의 <b>ResNet18 + 관절 + 완전연결층</b> 경량 정책. 원 논문·LeRobot ACT(Transformer+CVAE)와는 다른 구조예요.</div>
+    <div class="sub">시연은 카메라 최대 속도로 녹화해도 학습은 10Hz — 실행도 10Hz 가 나와야 시연처럼 움직여요. 느리면 다르게 움직여요.</div>
+    <div id="act_st" class="row"></div>
+    <div class="row"><button class="b" onclick="api('/api/act/bench',{}).then(loadActSt)">추론 속도 측정 (팔 안 움직임)</button>
+      <label><input type="checkbox" id="act_ens" onchange="api('/api/config',{act:{ensemble:this.checked}}).then(loadActSt)"> 예측 겹쳐 평균 (ensemble)</label></div>
+    <div class="sub">ensemble 켬 = 부드럽지만 평균으로 뭉개져 멈추는 경우가 있음 / 끔 = 가장 최근 예측만 (조금 끊겨도 목적 있게). <b>모의 시험을 켬·끔으로 각각 해서 점수로 고르세요</b> (결과에 설정이 같이 기록돼요).</div>
+    <div id="act_light" class="row sub"></div>
+  </div>
+  <div class="card">
+    <h2>시연 위치 분포 지도</h2>
+    <div class="row">물체 <select id="map_obj" onchange="drawMap()"><option value="">전체</option></select>
+      작업 <select id="map_task" onchange="drawMap()"><option value="">전체</option><option value="grasp">집기만</option><option value="full">전체 작업</option></select>
+      <label><input type="checkbox" id="map_out" checked onchange="drawMap()"> 실제 실행 결과 겹치기</label>
+      실행 방식 <select id="map_meth" onchange="drawMap()"><option value="act">ACT</option><option value="">전체</option><option value="rule">규칙</option></select>
+      <button class="b" onclick="loadMap()">새로고침</button></div>
+    <div id="map_svg"></div>
+    <div class="row sub" id="map_info"></div>
+    <div class="sub">점 = 녹화 시작 때 물체 위치 (선 = 물체 긴 축 방향). ● 성공 ○ 실패. <b>▲초록/✕빨강 = 자동 분류에서 실제로 집기 성공/실패한 곳</b> — ✕ 가 모인 곳에 시연을 더 하세요. 칸 숫자 = 그 구역 성공 시연 수 → <b>0인 칸(빨강)을 채워 주세요.</b> 시작 위치는 먼저 [위로] 를 누르고 녹화하면 자동 기록돼요.</div>
+  </div>
+  <div class="card">
+    <h2>학습된 ACT 모델</h2>
+    <form id="act_form" onsubmit="return uploadAct(event)">
+      <div class="row">이름 <select name="name" id="act_name"></select></div>
+      <div class="row">policy.onnx <input type="file" name="onnx" accept=".onnx"></div>
+      <div class="row">policy_meta.json <input type="file" name="meta" accept=".json"></div>
+      <div class="row"><button class="b p">업로드</button></div>
+    </form>
+    <div class="sub" id="act_models"></div>
+    <div class="row"><button class="b" onclick="api('/api/act/test',{name:act_name.value})">현재 자세에서 ACT 집기 실행</button></div>
+    <div class="sub">자동 분류에서 ACT를 쓸 물체는 설정의 act.enabled_classes 에 넣으세요. 모델이 없거나 목록에 없으면 규칙 집기로 동작해요.</div>
+  </div>
+</div>
+</section>
+<!-- ============ 기록·분석 ============ -->
+<section class="page" data-tab="기록·분석">
+<div class="grid">
+  <div class="card" style="grid-column:1/-1"><h2>실패 기록 (사진 + 원인)</h2>
+    <div class="row"><button class="b" onclick="loadFails()">새로고침</button>
+      <button class="b" onclick="if(confirm('실패 사진 기록을 모두 지울까요?'))api('/api/failures/clear').then(loadFails)">모두 삭제</button>
+      <span class="sub">집기에 실패하면 관측 자세에서 다시 보고 원인을 판정해요: 빗나감 → 다시 관측 후 재시도 (손목 미세 보정을 켰으면 한 번 더) / 밀림·넘어짐 → 더 넓게 열고 천천히 / 떨어뜨림 → 더 꽉</span></div>
+    <div id="fail_list" style="display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto"></div>
+  </div>
+  <div class="card"><h2>실험 기록 (방식별 성공률)</h2>
+    <div class="row"><button class="b" onclick="loadStats()">새로고침</button><a class="b" href="/download/runs.csv">⬇ CSV</a>
+      <button class="b" onclick="if(confirm('기록을 초기화할까요? (이전 기록은 파일로 보관)'))api('/api/stats/reset').then(loadStats)">초기화</button></div>
+    <div class="sub" id="st_total"></div>
+    <table><thead><tr><th>방식</th><th>시도</th><th>성공</th><th>성공률</th><th>평균</th><th>실패 단계</th></tr></thead><tbody id="st_method"></tbody></table>
+    <table style="margin-top:8px"><thead><tr><th>물체 · 방식</th><th>시도</th><th>성공률</th><th>평균</th></tr></thead><tbody id="st_obj"></tbody></table>
+    <div class="row" style="margin-top:8px"><b>실패 원인별</b> <span id="st_cause" class="sub"></span></div>
+    <div class="sub">자동 분류·집기 시험의 실제 시도만 집계 (DRY RUN 제외). 규칙 vs ACT 비교는 설정 act.enabled_classes 를 바꿔가며 같은 조건으로 시도하세요.</div>
+  </div>
+  <div class="card" style="grid-column:1/-1"><h2>집기 방식 후보 (실패하면 다른 방식, 잘 되는 방식 자동 선택)</h2>
+    <div class="row"><button class="b" onclick="loadVariants()">새로고침</button>
+      <button class="b" onclick="if(confirm('집기 방식 성공·실패 통계를 지울까요?'))api('/api/variants/reset').then(loadVariants)">초기화</button>
+      <span class="sub">시도할수록 성공률 높은 방식을 먼저 써요 (Thompson sampling). 한 번 실행 안에서 실패한 방식은 그 물체에 다시 안 써요.</span></div>
+    <div id="var_tbl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px"></div>
+  </div>
+  <details class="more adv" style="grid-column:1/-1"><summary><b>고급 — 집는 위치 학습 (12-08 기본 끔: 놓고 보기 보정과 이중 보정) · 집기 확인·테이블 닿기·인식 투표 (기본 끔)</b></summary>
+  <div class="grid" style="margin-top:8px">
+  <div class="card" style="grid-column:1/-1"><h2>집는 위치 학습 (성공한 집기에서)</h2>
+    <ol class="help"><li><b>자동</b>: 집기 시험·자동 분류에서 집기에 성공하면 (미세 보정까지 반영된) 실제 집은 위치가 저장돼요</li>
+      <li><b>시연</b>: 물체 표 <b>위로</b> → 조이스틱으로 잡기 좋은 곳에 내려가 집기 → 들어서 잡혔으면 <b>✅ 이 위치로 성공 학습</b></li>
+      <li>물체별 성공 샘플 <b>중앙값</b>을 다음 집기 위치에 더해요 (샘플 수가 최소 개수 이상일 때). 물체 기준 좌표라 물체가 돌아가 있어도 맞게 적용</li></ol>
+    <div class="row">시연 대상: <b id="gl_teach">-</b>
+      <button class="b g" onclick="api('/api/grasp/teach',{ok:true}).then(loadGrasp)">✅ 이 위치로 성공 학습</button>
+      <button class="b" onclick="api('/api/grasp/teach',{ok:false}).then(loadGrasp)">❌ 실패로 기록</button></div>
+    <div class="row"><label><input type="checkbox" id="gl_on" onchange="glSet()"> 학습 오프셋 적용</label>
+      <label><input type="checkbox" id="gl_test" onchange="glSet()"> 집기 시험에서 학습</label>
+      <label><input type="checkbox" id="gl_auto" onchange="glSet()"> 자동 분류에서 학습</label>
+      최소 <input type="number" id="gl_min" min="1" max="20" onchange="glSet()">개</div>
+    <table><thead><tr><th>물체</th><th>성공/실패</th><th>학습 (앞뒤, 좌우)</th><th>흩어짐</th><th>규칙 (앞뒤, 좌우)</th><th>적용</th><th></th></tr></thead><tbody id="gl_tbl"></tbody></table>
+    <details><summary class="sub">최근 샘플</summary><table><thead><tr><th>물체</th><th>시각</th><th>출처</th><th>앞뒤</th><th>좌우</th><th>결과</th><th></th></tr></thead><tbody id="gl_smp"></tbody></table></details>
+    <div class="sub">앞뒤 = 긴 축 방향(로봇에서 멀어지는 쪽 +), 좌우 = 왼쪽 +. 둥근 물체는 로봇 기준 앞뒤·좌우. 규칙 오프셋은 직접 입력(예: 야쿠르트 뚜껑 피해 몸통 쪽), 학습값과 더해져요.</div>
+  </div>
+  <div class="card" style="grid-column:1/-1"><h2>집기 확인 · 테이블 닿기 집기 · 인식 투표</h2>
+    <ol class="help">
+      <li><b>테이블 닿기 집기</b> (비닐·<code>flat: true</code> 물체): 1.5cm 부터 0.2cm 씩 내려가다 관절이 밀리면(테이블에 닿음) 0.2cm 올려 쥐어요. 높이 설정이 조금 틀려도 바닥에 붙은 비닐을 집어요.</li>
+      <li><b>카메라로 집기 확인</b>: 들어 올린 뒤 ① 서보(관절 지연) ② 손목 카메라(손가락 사이가 빈 그리퍼 사진과 다른가 + 물체 인식) — 애매하면 ③ 구역 쪽으로 반쯤 가서 <b>위 카메라로 원래 자리</b>를 봐요. 물체가 그대로면 못 집은 것 → 바로 다시 시도.</li>
+      <li><b>인식 투표</b>: 관측할 때 화면 4장을 따로 인식해서 3장 이상 같은 자리에 나온 물체만 집어요 (헛인식·깜빡임 제거, 위치는 중앙값).</li></ol>
+    <div class="row"><b>준비:</b> 모터 활성 → 팔을 들고 있는 높이로 → <button class="b p" onclick="api('/api/verify/ref',{close:true}).then(loadVerify)">빈 그리퍼 기준 저장 (그리퍼 닫고 찍음)</button>
+      → 물체를 쥐어 주고 <button class="b" onclick="api('/api/verify/check').then(loadVerify)">지금 확인</button>
+      · 사람 확인 표본: <button class="b" onclick="api('/api/verify/label',{label:'empty'}).then(loadVerify)">지금 빈손</button>
+      <button class="b" onclick="api('/api/verify/label',{label:'holding'}).then(loadVerify)">지금 쥐고 있음</button>
+      <a class="b" href="/download/wrist_roi.jpg" target="_blank">확인 영역 보기</a></div>
+    <div class="row"><b>카메라 멈춤 시험</b> (케이블 뽑지 않고 '새 화면이 안 찍히는' 끊김 흉내 · 모의 시험 중엔 안 됨 · 10초 안에 저절로 풀림):
+      <select id="fz_cam"><option value="top">위 카메라 (CSI)</option><option value="wrist">손목 카메라 (USB)</option></select>
+      <button class="b" onclick="api('/api/cam/freeze',{cam:$('fz_cam').value,mode:'next',sec:4})">다음 집기 확인 때 4초 멈춤</button>
+      <button class="b" onclick="api('/api/cam/freeze',{cam:$('fz_cam').value,mode:'now',sec:4})">지금 4초 멈춤</button>
+      <button class="b" onclick="api('/api/cam/freeze',{cam:$('fz_cam').value,mode:'off'})">해제</button>
+      <div class="sub">순서: 빈손 상태로 [다음 집기 확인 때 멈춤] → 물체 하나 [한 개 집기]. 로그에 '새로 안 찍힘 — 들었는지 확인 못 함' 이 나오고 들기 성공이 안 뜨면 정상</div></div>
+    <div class="row">확인 영역(roi, 손목 화면 비율 x1,y1,x2,y2) <input id="gv_roi" style="width:150px"> 기준 점수 <input type="number" step="0.5" id="gv_thr" style="width:70px">
+      <label><input type="checkbox" id="gv_top"> 위 카메라 확인</label> <label><input type="checkbox" id="cg_en"> 테이블 닿기 집기</label>
+      <label><input type="checkbox" id="vt_en"> 인식 투표</label>
+      <button class="b" onclick="gvSave()">저장</button> <button class="b" onclick="api('/api/vote/test')">투표 시험</button></div>
+    <div id="gv_info" class="sub"></div>
+  </div>
+  </div></details>
+</div>
+</section>
+<!-- ============ 설정 ============ -->
+<section class="page" data-tab="수정 내역" data-group="">
+<div class="card">
+  <h2>수정 내역 (12-09 ebeebf01 기준 이후 · 12-11 추가)</h2>
+  <div class="sub">핵심만 정리. 설정 이름은 규칙 탭 '규칙 찾기'로 검색하면 나와요.</div>
+  <table>
+    <thead><tr><th>구분</th><th>무엇이 바뀌었나</th><th>규칙 탭에서</th></tr></thead>
+    <tbody>
+    <tr><td>A 비닐류 집기 (12-11 되돌림)</td><td>12-09 원래 동작으로 되돌림 (조이기 8°, 막힘 판정 딱딱한 물체와 같음, 끝까지 닫기 끔일 때 180° 강제 없음). 아래 강화 내용은 스위치로 켜야만 작동</td><td>비닐류 집기 강화 (A) — 기본 끔</td></tr>
+    <tr><td>A 비닐류 집기 강화 (켤 때만)</td><td>① 비닐봉지·과자봉지·종이공은 '끝까지 닫기' 설정과 상관없이 180°까지 닫음 (물체별 닫는 각도가 표에 있으면 그 값) ② 0.3초 동안 거의 안 움직여야 '막힘' ③ 막힌 뒤 조이기 14°</td><td>비닐류 집기 강화 (A) · 비닐류 집기 강화 — 막힌 뒤 조이기</td></tr>
+    <tr><td>A 모든 물체 (유지)</td><td>닫기 시작 직후 서보가 출발 전 멈춰 있는 순간을 '막힘'으로 착각하지 않음 (10° 움직인 뒤부터 판단)</td><td>닫기 출발 직후 막힘 판단 안 함 (0 이면 끔)</td></tr>
+    <tr><td>B 성공 세기</td><td>목표 개수 = 재질별 시험 개수까지만 (full 종이·비닐·플라스틱 각 2 / small 각 1). 같은 재질 안 이름 바뀐 성공도 셈, 넘치는 성공은 그 재질 개수까지만</td><td>성공은 재질별 시험 개수까지만 세기</td></tr>
+    <tr><td>B 소거법</td><td>놓은 물체와 색종이 안 물체를 이름이 아니라 재질(어느 색종이)로 맞춤 → 두 번 세서 남은 물체가 다른 재질로 바뀌던 문제</td><td>—</td></tr>
+    <tr><td>E 완료 종류 제외 (12-11)</td><td>이미 분리수거한 종류(자리)는 이후 인식에서 다시 쓰지 않음 — 아주 확실한 물체도 이름을 다시 정함 (12-09 B 의 '0.85 이상 보호'는 되돌림)</td><td>—</td></tr>
+    <tr><td>E 완료 종류 제외 (12-11)</td><td>같은 관측에서 성공이 확인되면 그 화면 물체 이름을 바로 다시 정함 (과자봉지 성공 직후 비닐을 과자봉지로 부르지 않게)</td><td>—</td></tr>
+    <tr><td>E 완료 종류 제외 (12-11)</td><td>LLM 이 재질을 바꿔도 이미 다 성공한 재질로는 못 감 (재질 자리 다시 확인)</td><td>—</td></tr>
+    <tr><td>E 성공 세기 (12-11)</td><td>성공은 이름이 아니라 실제로 놓은 색종이 재질로 셈 (LLM·소거법으로 재질만 바뀐 물체도 정확히)</td><td>—</td></tr>
+    <tr><td>F 누운 요플레 (12-11)</td><td>자세 분류기·LLM·두 번째 시도(반대 자세)가 '누움'으로 정해도 컵 축(옆-옆)과 쥐는 점(입구→바닥 65%)을 적용. 예전엔 높이만 바뀌고 잡는 방향은 마스크 긴 축 기준이라 비스듬히·뚜껑-바닥 쪽으로 잡힐 수 있었음. 반대로 '섬'으로 바꿀 때 누운 컵 값이 남지 않게</td><td>—</td></tr>
+    <tr><td>G 누운 야쿠르트 모양 (12-11)</td><td>비닐봉지·과자봉지로 인식됐지만 위에서 본 모양이 누운 야쿠르트(길이 색종이의 1.3~2.1배·폭 0.7~1.1배·길쭉함 1.4~2.4·볼록하고 꽉 참·표면 매끈)면 누운 야쿠르트로 바꿈. 야쿠르트·플라스틱 자리가 비었을 때만, 비닐 수가 남은 비닐 자리보다 많지 않으면 더 엄격한 범위. 라벨 실측(원래 640×480 비율): 누운 야쿠르트 67/79 바로잡음, 진짜 비닐·과자봉지 634개 중 잘못 바꿈 0</td><td>누운 야쿠르트 모양 규칙</td></tr>
+    <tr><td>H 헷갈리는 물체 바로잡기 (12-11)</td><td>위 카메라 마스크 모양 + 색·결(채도·밝기·거칠기 등) 판별식으로 요플레→비닐, 비닐→요플레, 종이팩→누운 야쿠르트, 비닐→종이공, 종이공→비닐, 종이공→선 야쿠르트(뚜껑 고리 보일 때만). 판별식 확신 + 7종류 전체에서도 1순위 + 바꿀 재질·이름 자리가 빌 때만. 라벨 실측(녹화 단위 교차검증) 바로잡음 52~90%, 진짜 물체 잘못 바꿈 0~0.8%</td><td>헷갈리는 물체 바로잡기 (쌍마다 켜고 끄기)</td></tr>
+    <tr><td>I 같은 종류 두 번 성공 막기 (12-11)</td><td>① 놓았지만 아직 확인 전인 물체도 자리를 차지한 것으로 봄 → 그 관측에서 모양·결/누운 야쿠르트 규칙이 다른 물체를 그 이름으로 바꾸지 않음 (실제 시험: 종이공 놓은 직후 비닐을 종이공으로 바꿔 종이 색종이에 놓음) ② full 에서 이미 성공한 이름으로는 다시 집지 않음: 규칙이 바꾼 이름이면 원래 이름으로 되돌리고, 아니면 이름 다시 정하기 ③ 물체 수 맞추기에서 다른 재질(비닐·종이공)은 기본으로 안 합침</td><td>— (③ count_cap.cross_soft)</td></tr>
+    <tr><td>J 이름 다시 정하기 근거 (12-11 고침)</td><td>소거법에서 다른 이름 근거가 없을 때 '같은 재질' 가산점(0.1)을 쓰던 것을 없애고, 대신 모양·색·결 판별식 확률(7종류)을 근거로 씀. 가산점 때문에 비닐봉지로 보인 누운 야쿠르트가 snack_wrapper 가 되어 비닐 색종이에 놓인 문제를 고침. 이미 성공한 이름으로 집으려 하면 남은 이름 중 판별식이 0.4 이상으로 본 이름으로 바꿔 집고, 없으면 집지 않음</td><td>dup_fix.lookalike_weight · same_material_bonus(0)</td></tr>
+    <tr><td>K 누운 야쿠르트 규칙 안 쓴 이유 기록 (12-11)</td><td>비닐·과자봉지 물체가 있는데 누운 야쿠르트로 안 바꿨으면 기록 창에 이유를 남김: 이미 yakult 로 보이는 물체 / 이미 성공 / 플라스틱 자리 다 참 / 색종이 안 보임 / 신뢰도 높음 / 기준 밖(길이·폭·길쭉함·볼록함·꽉 참 값과 범위) / 표면 거칠기. 같은 이유가 계속되면 한 번만</td><td>—</td></tr>
+    <tr><td>L 인식 안 된 덩어리 → LLM (12-11)</td><td>빈 테이블 기준 사진과 달라진 곳(YOLO 가 못 찾은 물체 후보, 예: 학습 안 한 검은 비닐)을 LLM 에 물어봄: 물체인지·재질. 위치는 사진 비교, 판단만 LLM. 물체·재질 확신 0.5 이상이면 그 재질의 남은 이름으로 집고, 물체 아님이면 건너뜀, 답이 없으면 예전 소거법. 판마다 2번까지 (LLM 재질 보조가 켜져 있을 때)</td><td>blob_llm.enabled · blob_llm.max</td></tr>
+    <tr><td>M 그리퍼로 본 검은 비닐 (12-11)</td><td>'그리퍼'로 인식된 것이 2개 이상이면, 팔 관절로 계산한 손끝 화면 위치(원근 반영)에 가장 가까운 하나만 진짜 그리퍼로 두고, 90px 넘게 떨어진 나머지는 비닐 후보(black_bag, 신뢰도 0.6 이하)로 남김 → LLM 이 재질을 다시 판단. 실제 시험: 검은 비닐봉지가 gripper 0.91 (ignore)로 숨겨져 있었음</td><td>gripper_far_check · gripper_far_px</td></tr>
+    <tr><td>N 둘로 나뉜 종이팩 합치기 (12-11)</td><td>맞닿은(8px 안) 두 검출 중 하나가 carton 이고 합친 모양이 꽉 찬 직사각형(볼록함 0.9↑·꽉 참 0.82↑, 길이 색종이의 3.2배 이하)이면 한 물체(carton)로 합침. 다른 조 종이팩이 carton + snack_wrapper 로 나뉘던 문제</td><td>box_merge.enabled</td></tr>
+    <tr><td>O 종합 판단 보강 (12-11)</td><td>① 자세 애매인데 위에서 본 모양이 매끈한 원·타원(볼록함 0.95↑, 꽉 참 0.72~0.86, 긴/짧 1.45↓)이면 '선 물체' (다른 조 요거트병이 우리 치수와 안 맞아 애매가 되던 문제) ② 빠진 종류 다시 찾기가 이미 있는 물체 상자와 30% 넘게 겹치는 검출은 안 더함 (합친 종이팩 일부를 yogurt_cup 으로 다시 찾던 문제) ③ task2 에서는 물체가 4개 이상 보여도 small → full 자동 전환 안 함</td><td>round_top.enabled · exam_set_auto</td></tr>
+    <tr><td>Z 누운 종이팩 4번·높이 자동 보정 (12-11)</td><td>넓은 면 위 종이팩 (task1·<b>task2</b> 모두). <b>첫 시도</b>: 기록(runs.jsonl)에서 4번 각도·높이 보정 조합별 성공률(성공+1)/(시도+2)이 가장 높은 조합 (2번 이상 해 본 것만, 기록 없으면 5°·0cm). <b>다시 시도</b>(같은 물체): 실패 뒤 위 카메라로 다시 본 위치로 판단 — 로봇에서 0.5cm 이상 멀어짐 = 짧았음 → 4번 +2°(먼 쪽) · 로봇 쪽으로 끌려옴 = 길었음 → −2° · 제자리인데 내려가다 막힘 = 기록상 더 잘 된 방향으로 ±2° · 제자리 + 끝까지 닫았는데 빈손/떨어뜨림 → 4번 그대로 0.5cm 더 낮게. 범위 4번 −4~14°, 높이 −1.5~+1cm. 매 시도 j4_applied·j4_dz·j4_dir·j4_why 기록 → 다음 판단에 씀. [위로]·ACT 시작은 규칙 값(5°) 그대로 (시연과 같게)</td><td>box_grasp.j4_task2 · j4_step · j4_dz_step · j4_min · j4_max</td></tr>
+    <tr><td>Y 누운 종이팩 4번 서보 고정 각도 (12-11)</td><td>넓은 면 위 종이팩만: 물체 위에 멈춘 뒤 <b>4번 서보만 먼 쪽으로 5°</b> (Pi 조이스틱 4번 2~3번 누른 만큼). [위로]·ACT 시작뿐 아니라 <b>집기 시험·실제 시험(IK)</b>에서도 [위로]와 같은 순서로 — 물체 위에 멈추고 손목(5번) 돌린 뒤 <b>4번만 따로</b> 돌리고(Y2), 그 각도 그대로 내려가 잡고, 들어 올린 뒤 원래대로 (옮기기·놓기 영향 없음). 4번을 돌리면 손끝이 0.3~0.8cm 올라가 그만큼 낮춰 풀어 손끝 높이는 유지, 앞으로는 약 1.3cm. 이 종이팩은 IK 기울기 바닥 잡기(U)는 안 씀 (겹침 방지). 예전 W(거리로 최대 2.6cm 앞으로)는 가로 종이팩에서 너무 많이 돌아서 대체</td><td>box_grasp.j4_deg · box_grasp.j4_ik</td></tr>
+    <tr><td>V 누운 종이팩 [위로] 4번 서보 기울이기 (12-11)</td><td>넓은 면 위로 판정된 종이팩만: [위로]로 기존처럼 물체 위(16cm)에 멈춘 뒤 <b>4번 서보만</b> 로봇 기준 먼 쪽으로 (1·2·3·5번 그대로). 돌리는 양 = 거리에 맞게: 목표 기울기 15°(수직에서) − 지금 기울기 → 가까운 곳(거의 수직)은 많이, 먼 곳(이미 기울어 있음)은 조금, 최대 20°. 그리퍼 끝이 앞으로 이동 (10° ≈ 3cm, 15° ≈ 4.4cm). 자동 시험 ACT 시작도 같은 자세. [위로] 메시지에 돌린 각도·앞으로 간 거리 표시</td><td>box_grasp.act_tilt_deg · act_tilt_max</td></tr>
+    <tr><td>U 누운 종이팩(넓은 면) 바닥 잡기 (12-11)</td><td>1번째 시도 = 손목(4번 서보)을 로봇 기준 먼 쪽으로 기울여 <b>가까운 손가락 끝이 바닥 0.2~0.7cm</b>, 먼 손가락은 먼 옆면(또는 윗면 먼 모서리) → 대각선으로 쥠. 손바닥이 윗면보다 0.2cm 위·두 손가락 옆면 바깥 여유 ≥ 0.05cm·팔이 닿는 기울기만. 손가락이 로봇 앞뒤로 닫힐 때만 가능 (좌우로 닫히면 예전 방식). 실패하면 다음 시도는 예전 똑바로 ↔ 꼬집기. 시뮬(잰 치수 3×5cm) 300곳 중 137곳 바닥 잡기 · 가까운 손끝 중앙 0.24cm · 먼 손끝 1.1cm · 여유 중앙 0.24cm. [위로] 메시지에 방식·가까운 손끝 높이 표시. T 의 낮추기가 여유 0.05cm 미만으로 내려가지 않게 고침</td><td>box_grasp.low_first · low_near_z · low_min_slack</td></tr>
+    <tr><td>T 누운 종이팩 낮게 잡기 (12-11)</td><td>누운 종이팩(넓은 면·좁은 면 위) 집는 높이: 손가락 여유가 최고와 0.15cm 이내인 높이 중 가장 낮은 높이로 (손가락 끝 테이블 0.3cm 위·손바닥이 윗면에 안 닿는 범위). 시뮬 300곳: 가까운 손가락 끝 높이 중앙 2.5 → 2.0cm, 하위 10% 집는 높이 2.7 → 2.0cm. IK 집기만 해당 (ACT 는 시연대로)</td><td>box_grasp.prefer_low · box_grasp.low_tol_cm</td></tr>
+    <tr><td>S 관측 '카메라 멈춤' 오판 (12-11)</td><td>① 인식 1장이 느리면(과열 때 1.5초+) 새 화면 4장을 모을 때까지 더 기다림 (최대 15초) — 예전엔 3.9초 고정이라 2장만 받고 '카메라 멈춤' ② 관측 실패 횟수를 판마다 0부터 (예전엔 지난 판 횟수가 남아 첫 실패에 바로 중단) ③ 관측이 부족할 땐 LLM 에 묻지 않음 ('last_img' 오류)</td><td>—</td></tr>
+    <tr><td>R 녹화 중 인식 쉼 (12-11)</td><td>시연 녹화 중에는 위 카메라 물체 인식을 멈춰 CPU 를 녹화에 씀 (과열 상태에서 녹화가 8~9fps 로 떨어지던 것). 시작 위치는 [위로] 때 본 값을 그대로 기록</td><td>—</td></tr>
+    <tr><td>Q 게임패드 그리퍼 속도 (12-11)</td><td>게임패드로 그리퍼(J6)를 여닫을 때만 이동 step × 3 (step 2° → 한 번에 6°). 팔 관절 속도는 그대로라 시연 녹화 때 닫는 시간만 줄어듦</td><td>grip_jog_mult</td></tr>
+    <tr><td>P task2 쥐는 힘·높이 (12-11)</td><td>① task2 전용 쥐는 힘: 178°까지 닫다가 막히면 그 자리 + 조이기 12° (예전: 처음 보는 물체 기본 150°까지만, 조이기 6° → 얇은 봉지는 덜 쥐고 컵·병은 약하게). 우리 물체용 닫기 조절표는 task2 에 안 씀 ② 집는 높이 버그: 추정 높이의 45% 로 정해 놓고 바로 뒤에서 바닥 1cm 로 덮어써서 키 큰 컵·병의 맨 아래만 잡던 것 고침 (높이 추정이 없으면 2cm)</td><td>task2_grasp.close · task2_grasp.squeeze</td></tr>
+    <tr><td>B 확인</td><td>놓은 자리 물체가 다른 재질로 확실히(0.7↑) 보이면 '⚠ 잘못 놓음 의심' 기록</td><td>—</td></tr>
+    <tr><td>B 확인</td><td>색종이 옆 이미 성공한 종류 건너뛰기는 그 재질이 다 찼을 때만</td><td>색종이 옆의 이미 성공한 종류는 다시 안 집기</td></tr>
+    <tr><td>C 집는 순서</td><td>비닐·과자봉지·종이공 옆(중심 5cm) 또는 팔 길(직선 옆 4cm, 로봇 쪽)에 야쿠르트·요플레·종이팩이 있으면 높은 물체 먼저. 높은 물체가 실패로 미뤄지면 규칙 풂</td><td>가로막는 높은 물체 먼저 · 바로 옆 거리 · 팔 길 폭</td></tr>
+    <tr><td>D 물체 수</td><td>책상 위 물체 수 ≤ 시험 개수(3·6) − 성공. 넘치면 8cm 안 같은 재질(또는 둘 다 말랑한) 두 물체를 하나로 합침 (비닐 한 장이 반반 두 물체로 보이는 경우)</td><td>시험 물체 수 고정 · 합칠 거리</td></tr>
+    <tr><td>권장 설정</td><td>틀린 색종이 물체 다시 분류 끄기 · 손목 카메라로 이름 바꾸기 끄기 · 그리퍼 기본 = 끝까지 닫기 켜기 · 최대로 눌렀다가 쥐기 끄기</td><td>각 이름으로 검색</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+<section class="page" data-tab="설정" data-group="">
+<div class="card" style="margin-bottom:12px">
+  <h2>인식 모델 속도 (Pi 5)</h2>
+  <div class="row">메인 인식 <b id="ex_fmt">-</b> (항상 best.pt)
+    <button class="b" onclick="api('/api/model/ncnn',{export:true})" title="best.pt → *_ncnn_model 폴더 (Pi 에서 한 번, 1~3분, 처음엔 인터넷 필요)">NCNN 변환</button>
+    <button class="b" onclick="fetch('/api/model/ncnn',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(j=>flash((j.job.msg||'변환 기록 없음')+(j.exists?' · 폴더 있음':' · 폴더 없음')))">변환 상태</button></div>
+  <div class="row">옮기는 동안 관측 <select id="tr_mode" onchange="rulesSet('transit_obs.mode',this.value).then(loadTR)"><option value="off">끔 (기본 · 이전처럼)</option><option value="pytorch">PyTorch (1.2초마다)</option><option value="ncnn">NCNN (0.5초마다)</option></select>
+    <span class="sub" id="tr_stat"></span></div>
+  <div class="sub">12-08: 메인 인식·자세 분류기는 항상 PyTorch(best.pt). 옮기는 동안 관측만 끔 / PyTorch / NCNN 중 고를 수 있어요 (규칙 탭 → 인식에도 같은 설정). NCNN 은 [NCNN 변환]으로 폴더를 먼저 만드세요.
+    같은 best.pt 를 빠른 형식으로 바꾼 것 (결과는 거의 같음). Ultralytics 공식 Pi 5 표: YOLO26n PyTorch 299ms → NCNN 67ms.</div>
+</div>
+<div class="card" style="margin-bottom:12px">
+  <h2>변경 기록 — 적용 전으로 되돌리기</h2>
+  <div class="sub">설정·규칙·보정표·높이 보정표·카메라 보정·가르친 위치·자세 분류기 등을 바꿀 때마다 <b>바꾸기 전 값</b>이 자동으로 저장돼요 (최근 40개, ~/recycle_project/dashboard/undo/).
+    [되돌리기]를 누르면 그 변경 전으로 돌아가고, 되돌리기 직전 상태도 남아서 다시 되돌릴 수 있어요. 맨 위 <b>↶ 되돌리기</b> = 가장 최근 변경.</div>
+  <div class="row"><button class="b" onclick="loadUndo()">새로고침</button></div>
+  <table><thead><tr><th>시각</th><th>바꾼 것</th><th>바뀐 파일</th><th></th></tr></thead><tbody id="undo_tab"></tbody></table>
+</div>
+<div class="card">
+  <h2>설정 백업과 복원</h2>
+  <div class="sub">설정·렌즈/좌표 보정·자세·오차 보정표·집는 위치 학습·집기 방식 통계·구역 위치·자동 보정 결과·<b>빈 그리퍼 기준 사진</b>·연습 물체 목록·A/B 설정, 그리고 <b>검출 모델 파일(폴더 밖에 있어도)</b>을 한 번에 저장/되돌리기. 복원 전 상태는 자동으로 백업돼요. ACT 모델은 [ACT 모델도] 체크.</div>
+  <div class="row">이름 <input id="sn_name" placeholder="예: 시험 전 최종" style="width:200px"> <label><input type="checkbox" id="sn_models"> ACT 모델도</label>
+    <button class="b p" onclick="api('/api/snapshot/save',{name:$('sn_name').value,models:$('sn_models').checked}).then(loadSnaps)">💾 지금 상태 백업</button>
+    <input type="file" id="sn_file" accept=".zip"> <button class="b" onclick="snapUpload()">⬆ 백업 zip 올리기</button></div>
+  <table><thead><tr><th>백업</th><th>이름</th><th>시각</th><th></th></tr></thead><tbody id="sn_list"></tbody></table>
+</div>
+<div class="card">
+  <h2>설정 (config.json)</h2>
+  <div class="sub">물체별 높이·집는 높이(grasp_z)·그리퍼 닫힘 각도, 색종이 자세 이름, 카메라 높이, 작업 반경 등을 여기서 고쳐요. 저장하면 바로 적용돼요.</div>
+  <textarea id="cfg_txt" class="mono" style="width:100%;height:520px"></textarea>
+  <div class="row"><button class="b p" onclick="saveCfg()">저장</button><button class="b" onclick="loadCfg()">다시 불러오기</button>
+    <button class="b" onclick="api('/api/model/reload')">인식 모델 다시 불러오기</button></div>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let S={}, CFG={};
+// 분류 → 색종이 색 (설정 zones 따라감: 기본 빨강=플라스틱, 초록=비닐, 파랑=종이)
+const ZCOL={red_zone:['빨강','#e53935'],green_zone:['초록','#43a047'],blue_zone:['파랑','#1e88e5']};
+function zcOf(cat){ const z=CFG.zones||{red_zone:'plastic',green_zone:'vinyl',blue_zone:'paper'};
+  for(const [k,v] of Object.entries(z)) if(v==cat&&ZCOL[k]) return ZCOL[k]; return ['?','#888']; }
+const TABS=[...document.querySelectorAll('.page')].map(p=>p.dataset.tab);
+const TGRP=[...document.querySelectorAll('.page')].map(p=>p.dataset.group);
+$('tabs').innerHTML=TABS.map((t,i)=>(TGRP[i]!=null&&TGRP[i]!==''?`<span class="tgrp">${TGRP[i]}</span>`:TGRP[i]===''?'<span class="tgrp">│</span>':'')+`<button class="${i?'':'on'}" onclick="tab(${i})">${t}</button>`).join('');
+let curTab=0;
+function mmss(s){ s=Math.max(0,Math.round(s)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+let RT_LAST=0;
+function drawTimer(a){ const T=$('a_timer'); if(!T)return;
+  if(a.running&&a.limit){ const left=a.limit-(a.elapsed||0), fr=Math.min(1,(a.elapsed||0)/a.limit);
+    $('a_tt').textContent=left<0?'+'+mmss(-left):mmss(left); $('a_tl').innerHTML=(left<0?'<b>제한 시간 지남 — 남은 물체 계속 진행 중</b> · ':'남은 시간 · ')+`제한 <b>${mmss(a.limit)}</b> (${a.set_name||(a.limit<=180?'small':'full')} · ${a.task=='task2'?'task2 다른 조':'task1 우리 조'}) · 경과 ${mmss(a.elapsed||0)}`;
+    T.className='timer'+(left<=30?' bad':left<=60?' warn':''); $('a_tbar').style.width=(fr*100).toFixed(1)+'%';
+    if(Date.now()-RT_LAST>2500){ RT_LAST=Date.now(); loadRT(); } }
+  else if(!a.running){ T.className='timer'; } }
+async function loadRT(){ try{ const j=await (await fetch('/api/exam_stats?mode=all')).json(); const L=j.current||[];
+  $('rt_list').innerHTML=L.map(e=>`<tr><td class="mono">${e.t_run!=null?mmss(e.t_run):e.when.slice(-8)}</td><td>${e.obj}</td><td>${e.pose_ko||''}</td><td class="sub">${e.cell_ko}</td>
+    <td><b>${e.sec??'-'}초</b></td><td>${e.confirmed===true?'✅':e.confirmed===false||!e.ok?'❌ '+(e.stage||''):'… '}</td></tr>`).join('')||'<tr><td class="sub" colspan="6">아직 시도 없음</td></tr>';
+  const tot=L.reduce((s,e)=>s+(+e.sec||0),0), okn=L.filter(e=>e.confirmed===true).length;
+  $('rt_sum').innerHTML=L.length?`시도 ${L.length}번 · 확인 ${okn}개 · 집기에 쓴 시간 ${Math.round(tot)}초`:''; }catch(e){} }
+let COV=null;
+async function loadCov(){ COV=await (await fetch('/api/exam_stats?mode='+$('cv_mode').value)).json();
+  const sel=$('cv_sel'), v=sel.value; sel.innerHTML='<option value="">전체 합계</option>'+COV.combos.map((c,i)=>`<option value="${i}">${c.obj} · ${c.pose_ko}</option>`).join(''); sel.value=v; drawCov(); }
+function covColor(c){ if(!c.n)return '#e9edf1'; const p=c.k/c.n; return p>=.8?'#bfe6c6':p>=.6?'#fde7b0':'#f8c9c9'; }
+function drawCov(){ if(!COV)return; const J=COV;
+  const okm=(v,lim)=>v==null?'<span class="sub">기록 부족</span>':`<b style="color:${v<=lim*0.8?'var(--ok)':v<=lim?'var(--warn)':'var(--bad)'}">${mmss(v)}</b> / ${mmss(lim)}`;
+  $('cv_sum').innerHTML=`해 본 경우 <b>${J.tried}/${J.total}</b> · 약한 경우(60% 미만) <b style="color:${J.weak?'var(--bad)':'var(--ok)'}">${J.weak}</b> · 기록 ${J.n}번 · 예상 시험 시간 small ${okm(J.est.small,J.limit.small)} · full ${okm(J.est.full,J.limit.full)}`;
+  const order=[6,7,8,3,4,5,0,1,2];    // 표: 위 줄 = 멀리
+  $('cv_tab').innerHTML='<tr><th style="text-align:left">물체 · 자세</th><th colspan="3">멀리</th><th colspan="3">중간</th><th colspan="3">가까움</th><th>합계</th><th>평균</th></tr>'+
+    J.combos.map(cb=>`<tr><td style="white-space:nowrap">${cb.obj} · <b>${cb.pose_ko}</b></td>${order.map(k=>{const c=cb.cells[k]; return `<td class="c" style="background:${covColor(c)}" title="${J.cells.labels[k]} · ${c.n?c.k+'/'+c.n+' 성공 · 평균 '+c.sec+'초':'안 해 봄'}">${c.n?c.k+'/'+c.n:''}</td>`}).join('')}
+      <td>${cb.n?Math.round(100*cb.k/cb.n)+'%':'-'}</td><td class="sub">${cb.sec!=null?cb.sec+'초':''}</td></tr>`).join('');
+  // 9칸 지도
+  const i=$('cv_sel').value, cells=Array.from({length:9},(_,k)=>{ let n=0,kk=0,s=[]; (i===''?J.combos:[J.combos[+i]]).forEach(cb=>{const c=cb.cells[k]; n+=c.n; kk+=c.k; if(c.sec!=null)s.push(c.sec);}); return {n,k:kk,sec:s.length?(s.reduce((a,b)=>a+b,0)/s.length).toFixed(1):null}; });
+  const W=360,Hh=230,R=25,sc=Hh/(R+2),cx=W/2,cy=Hh-12,P=(x,y)=>[cx-y*sc,cy-x*sc], rb=[12,J.cells.r[0],J.cells.r[1],R], ab=[70,J.cells.a,-J.cells.a,-70];
+  let svg='';
+  for(let ri=0;ri<3;ri++)for(let ai=0;ai<3;ai++){ const k=ri*3+ai, c=cells[k], r0=rb[ri], r1=rb[ri+1], a0=ab[ai], a1=ab[ai+1];
+    const arc=(r,a)=>P(r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)); const [x1,y1]=arc(r0,a0),[x2,y2]=arc(r1,a0),[x3,y3]=arc(r1,a1),[x4,y4]=arc(r0,a1);
+    const am=(a0+a1)/2*Math.PI/180, rm=(r0+r1)/2, [tx,ty]=P(rm*Math.cos(am),rm*Math.sin(am));
+    svg+=`<path d="M${x1},${y1} L${x2},${y2} A${r1*sc},${r1*sc} 0 0 1 ${x3},${y3} L${x4},${y4} A${r0*sc},${r0*sc} 0 0 0 ${x1},${y1} Z" fill="${covColor(c)}" stroke="#fff" stroke-width="2"/>
+      <text x="${tx}" y="${ty-2}" text-anchor="middle" font-size="13" font-weight="700" fill="#333">${c.n?Math.round(100*c.k/c.n)+'%':'—'}</text>
+      <text x="${tx}" y="${ty+12}" text-anchor="middle" font-size="10" fill="#555">${c.n?c.k+'/'+c.n+(c.sec?' · '+c.sec+'초':''):'안 해 봄'}</text>`; }
+  const [bx,by]=P(0,0);
+  $('cv_svg').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:380px;background:#fafbfc;border:1px solid var(--line);border-radius:8px">${svg}
+    <rect x="${bx-14}" y="${by-6}" width="28" height="12" fill="#455a64"/><text x="6" y="14" font-size="10" fill="#888">↑ 로봇 앞 · ← 왼쪽</text></svg>`;
+  $('cv_todo').innerHTML=J.todo.length?J.todo.map(t=>`<span class="pill" style="margin:2px;display:inline-block">${t.obj} · <b>${t.pose_ko}</b> · ${t.cell_ko} <span class="sub">(${t.why})</span></span>`).join('')+(J.todo_n>J.todo.length?` … 외 ${J.todo_n-J.todo.length}개`:''):'<b style="color:var(--ok)">모든 경우를 해 봤고 성공률 60% 이상이에요</b>'; }
+const MATS=['plastic','paper','vinyl'];
+let PC_EN=false, PC_LAB=null;
+async function pcSet(b){ const j=await api('/api/posedata/set',b); flash(j.msg); loadPC(); }
+function pcPick(l,t){ PC_LAB=l; $('pc_sel').textContent='선택: '+t; document.querySelectorAll('#pc_btns button').forEach(b=>b.className='b'+(b.dataset.l==l?' p':'')); }
+async function pcShot(){ if(!PC_LAB){flash('자세를 먼저 고르세요');return;} const j=await api('/api/posedata/shot',{label:PC_LAB}); flash(j.msg); loadPC(); }
+async function pcTrain(){ $('pc_res').textContent='학습 중…'; const j=await api('/api/posedata/train',{}); flash(j.msg); loadPC(j.results); }
+async function loadPC(res){ const j=await (await fetch('/api/posedata')).json(); PC_EN=j.enabled;
+  $('pc_tg').textContent=j.enabled?'적용 켬':'적용 끔'; $('pc_tg').className='b '+(j.enabled?'g':'');
+  $('pc_mc').value=j.min_conf; $('pc_ma').value=j.min_acc;
+  $('pc_btns').innerHTML=j.labels.map(([l,t])=>`<button class="b${l==PC_LAB?' p':''}" data-l="${l}" onclick="pcPick('${l}','${t}')">${t} <b>${j.counts[l]}</b></button>`).join(' ');
+  const mm=Object.entries(j.models).map(([o,m])=>`<div><b>${o=='yakult'?'야쿠르트':'요플레'}</b>: `+(m?`정확도 <b>${Math.round(m.acc*100)}%</b> (${m.kind=='emb'?'우리 YOLO 특징':'모양·HOG 특징'}, ${m.when}) · 자세별 `+Object.entries(m.per).map(([l,a])=>`${(j.labels.find(x=>x[0]==l)||[l,l])[1]} ${Math.round(a*100)}%`).join(' · ')+(m.acc<j.min_acc?` <span class="pill w">정확도 기준 ${j.min_acc} 미만 → 적용해도 안 씀</span>`:''):'아직 학습 안 함')+'</div>').join('');
+  let cf=''; if(res){ for(const [o,r] of Object.entries(res)){ if(!r.ok||!r.conf)continue; const L=r.labels; const nm=l=>(j.labels.find(x=>x[0]==l)||[l,l])[1];
+    cf+=`<table><thead><tr><th>${o=='yakult'?'야쿠르트':'요플레'} 정답 ↓ / 예측 →</th>${L.map(l=>`<th>${nm(l)}</th>`).join('')}</tr></thead><tbody>`+L.map(a=>`<tr><td>${nm(a)}</td>${L.map(b=>`<td>${a==b?'<b>'+r.conf[a][b]+'</b>':(r.conf[a][b]?'<span style="color:var(--bad)">'+r.conf[a][b]+'</span>':0)}</td>`).join('')}</tr>`).join('')+'</tbody></table>'; } }
+  $('pc_res').innerHTML=mm+cf;
+  const by={}; j.items.forEach(it=>{(by[it.label]=by[it.label]||[]).push(it.file)});
+  $('pc_list').innerHTML=j.labels.filter(([l])=>by[l]).map(([l,t])=>`<div style="border-top:1px solid var(--line);padding:4px 0"><b>${t}</b> ${by[l].length}장<div>`+by[l].map(f=>`<span style="display:inline-block;position:relative;margin:2px"><img src="/posedata/img/${l}/${f}" width="64" height="64" style="image-rendering:pixelated;border:1px solid var(--line)"><button class="b" style="position:absolute;right:0;top:0;padding:0 4px" onclick="api('/api/posedata/delete',{label:'${l}',file:'${f}'}).then(()=>loadPC())">×</button></span>`).join('')+'</div></div>').join(''); }
+async function loadTR(){ const j=await (await fetch('/api/state')).json(), t=j.transit||{}; if($('tr_mode')&&document.activeElement!==$('tr_mode'))$('tr_mode').value=t.mode||'off';
+  if($('tr_stat'))$('tr_stat').textContent=t.mode=='off'?'':(t.mode=='ncnn'&&t.fmt!='ncnn'?(t.ncnn_err?`NCNN 못 씀 → PyTorch 로: ${t.ncnn_err}`:'NCNN 은 시험 시작 때 불러와요 (폴더 없으면 PyTorch 로)'):`지금 ${t.fmt=='ncnn'?'NCNN':'PyTorch'}`)+` · 이번 판 ${t.frames||0}장 · 기억 ${t.n_mem||0}개`; }
+async function loadUndo(){ const j=await (await fetch('/api/undo')).json(); const it=j.items||[];
+  $('undo_tab').innerHTML=it.length?it.map(u=>`<tr><td class="mono">${u.when}</td><td>${u.label}</td><td class="sub">${(u.changed||[]).join(', ')||'(실행 시작 전 상태)'}</td><td><button class="b" onclick="undoTo('${u.id}','${(u.label||'').replace(/'/g,'')}')">이 변경 전으로</button></td></tr>`).join(''):'<tr><td class="sub" colspan="4">아직 바꾼 것이 없어요</td></tr>';
+  const b=$('undo_btn'); if(b){ b.disabled=!it.length; b.title=it.length?`가장 최근: ${it[0].label} (${it[0].when}) → 바꾸기 전으로`:'되돌릴 변경 없음'; } }
+async function undoTo(id,label){ if(!confirm(`'${label}' 적용 전으로 되돌릴까요?`))return; const j=await api('/api/undo/restore',{id}); flash(j.msg); loadUndo(); if(typeof loadRules=='function'&&TABS[curTab]=='규칙')loadRules(); }
+async function undoLast(){ const j=await (await fetch('/api/undo')).json(); const u=(j.items||[])[0]; if(!u){flash('되돌릴 변경이 없어요');return;} undoTo(u.id,u.label); }
+setInterval(()=>{ if(document.visibilityState=='visible')loadUndo(); }, 5000);
+async function loadLLM(){ const j=await (await fetch('/api/llm')).json(), c=j.cfg;
+  $('lm_en').checked=c.enabled; $('lm_t1').checked=c.task1!==false; $('lm_t2').checked=c.task2!==false; $('lm_be').value=c.backend; $('lm_bin').value=c.claude_bin; $('lm_model').value=c.model||'';
+  $('lm_to').value=c.timeout_s; $('lm_mc').value=c.max_calls; $('lm_cb').value=c.conf_below; $('lm_mn').value=c.min_conf; $('lm_ws').value=c.wait_s;
+  $('lm_stat').innerHTML=(c.backend=='api'?(j.api_key?'<span class="pill ok">API 키 있음</span>':'<span class="pill no">ANTHROPIC_API_KEY 없음</span>')
+    :(j.claude_found?`<span class="pill ok">claude 찾음</span> <span class="sub mono">${j.claude_found}</span>`:'<span class="pill no">claude 명령 없음 — 설치·로그인 필요</span>'))
+    +` <span class="sub">· 이번 판 질문 ${j.run.calls}번${j.run.busy?' (답 기다리는 중)':''} · 저장된 장면 ${j.scenes}개</span>`;
+  $('lm_log').innerHTML=j.log.map(e=>`<tr><td class="mono">${e.when}</td><td>${e.mode||''}</td><td>${e.ok?'<span class="pill ok">답</span>':`<span class="pill no">${e.kind}</span>`}</td><td>${e.sec}초</td>
+    <td class="sub">${e.ok?Object.entries(e.answers).map(([k,a])=>`#${k} ${a.material} ${a.confidence}`).join(' · '):(e.error||'')}</td><td class="sub">${e.image||''}</td></tr>`).join('')||'<tr><td class="sub">아직 없음</td></tr>';
+  lmBenchDraw(j.bench); loadScenes(); }
+async function lmSave(){ const j=await api('/api/llm/set',{enabled:$('lm_en').checked,task1:$('lm_t1').checked,task2:$('lm_t2').checked,backend:$('lm_be').value,claude_bin:$('lm_bin').value,model:$('lm_model').value,
+  timeout_s:$('lm_to').value,max_calls:$('lm_mc').value,conf_below:$('lm_cb').value,min_conf:$('lm_mn').value,wait_s:$('lm_ws').value}); flash(j.msg); loadLLM(); }
+async function lmTest(){ $('lm_test').textContent='묻는 중… (최대 시간 제한만큼)'; const j=await api('/api/llm/test'); $('lm_test').innerHTML=(j.ok?'✅ ':'❌ ')+j.msg; loadLLM(); }
+async function lmSaveScene(){ const j=await api('/api/llm/bench/save'); flash(j.msg); loadScenes(); }
+async function loadScenes(){ const j=await (await fetch('/api/llm/bench')).json();
+  $('lm_scenes').innerHTML=j.scenes.map(s=>s.items.map((it,k)=>`<tr>${k==0?`<td rowspan="${s.items.length}" class="mono">${s.id}<br><span class="sub">${s.checked?'정답 확인됨':'⚠ 정답 확인 필요'}</span></td>`:''}
+    <td>#${it.id}</td><td>${it.guess} <span class="sub">(${it.model_cat}${it.known?'':' · 처음 보는'})</span></td><td>${it.conf}</td>
+    <td><select data-s="${s.id}" data-i="${it.id}" onchange="lmTruth(this)">${MATS.map(m=>`<option ${s.truth[it.id]==m?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td><input type="number" step="0.5" style="width:70px" placeholder="cm" value="${s.truth['h_'+it.id]??''}" data-s="${s.id}" data-i="h_${it.id}" onchange="lmTruth(this)"> <span class="sub">${it.h_persp!=null?'원근 '+it.h_persp:''}</span></td>
+    ${k==0?`<td rowspan="${s.items.length}"><button class="b" onclick="lmTruthOk('${s.id}')">정답 확인</button> <button class="b r" onclick="if(confirm('장면을 지울까요?'))api('/api/llm/bench/delete',{id:'${s.id}'}).then(loadScenes)">지우기</button></td>`:''}</tr>`).join('')).join('')
+    ||'<tr><td class="sub" colspan="6">저장된 장면 없음</td></tr>';
+  lmBenchDraw(j.bench); }
+async function lmTruth(el){ const t={}; t[el.dataset.i]=el.value; await api('/api/llm/bench/truth',{id:el.dataset.s,truth:t}); }
+async function lmTruthOk(id){ await api('/api/llm/bench/truth',{id,truth:{}}); loadScenes(); }
+async function lmBench(n){ const j=await api('/api/llm/bench/run',{repeat:n}); flash(j.msg); lmPoll(); }
+async function lmPoll(){ const j=await (await fetch('/api/llm/bench')).json(); lmBenchDraw(j.bench); if(j.bench.running)setTimeout(lmPoll,1500); else loadLLM(); }
+function lmBenchDraw(b){ if(!b)return; $('lm_bmsg').textContent=b.running?`${b.done}/${b.total} 장면…`:(b.msg||'');
+  const s=b.summary; const pc=v=>v==null?'-':v+'%';
+  $('lm_bsum').innerHTML=s?`LLM 정답률 <b>${pc(s.llm_acc)}</b> · 우리 모델 <b>${pc(s.model_acc)}</b> · <b>함께 쓰면 ${pc(s.combined_acc)}</b>
+    · 처음 보는 물체 ${s.unknown_n}개: LLM ${pc(s.unknown_llm_acc)} / 모델 ${pc(s.unknown_model_acc)}
+    · 응답 평균 <b>${s.sec_avg??'-'}초</b> (최소 ${s.sec_min??'-'} · 최대 ${s.sec_max??'-'}) · 질문 ${s.calls}번 중 실패 ${s.fail.timeout+s.fail.bad_json+s.fail.error}번
+    (시간 초과 ${s.fail.timeout} · JSON 깨짐 ${s.fail.bad_json} · 오류 ${s.fail.error})`
+    +(s.h_n?`<br>높이 (task2, 실제 높이 넣은 ${s.h_n}개): LLM 오차 평균 <b>${s.h_llm.mean??'-'}cm</b> · 최대 ${s.h_llm.max??'-'} / 원근 평균 <b>${s.h_persp.mean??'-'}cm</b> · 최대 ${s.h_persp.max??'-'}
+      · 둘 다 3cm 넘게 낮게 본 것 <b style="color:${s.h_under?'var(--bad)':'var(--ok)'}">${s.h_under}개</b> (이러면 내려가다 부딪힐 수 있음)`:''):'';
+  $('lm_brows').innerHTML=(b.rows||[]).map(r=>`<tr><td class="mono">${r.scene}${r.rep>1?' ×'+r.rep:''}</td><td>${r.id}</td><td>${r.name}</td><td>${r.truth}</td>
+    <td>${r.llm_ok?'✅':'❌'} ${r.llm||(r.call_ok?'-':'(실패)')}</td><td>${r.conf??''}</td><td>${r.model_ok?'✅':'❌'} ${r.model}</td><td>${r.sec}초</td>
+    <td class="sub">${r.h_truth!=null?`높이 ${r.h_truth} · LLM ${r.h_llm??'-'} · 원근 ${r.h_persp??'-'}`:''}</td></tr>`).join(''); }
+async function covLayout(n){ const j=await api('/api/mock/new',{source:'coverage',n}); if(j.ok){ loadMock(); } }
+function tab(i){curTab=i;document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i==j));
+  document.querySelectorAll('.page').forEach((p,j)=>{p.classList.toggle('on',i==j);
+    p.querySelectorAll('img[data-src]').forEach(img=>{img.src= i==j? img.dataset.src : ''});});
+  setStreams(i); if(TABS[i]=='설정'){loadCfg();loadUndo();loadTR();} if(TABS[i]=='위치 보정'){kinForm();plcPoll();} if(TABS[i]=='캘리브레이션'){calRefresh();plcPoll();} if(TABS[i]=='규칙')loadRules(); if(TABS[i]=='시험 준비'){loadCov();loadLLM();loadPC();}}
+function setStreams(i){ $('s_top').src= i==0?'/stream/top?overlay=1':''; $('s_wrist').src= i==0&&$('s_wrist').closest('details').open?'/stream/wrist?overlay=1':'';
+  $('cal_img').src= TABS[i]=='캘리브레이션'? `/stream/${$('cal_cam').value}?overlay=0&undist=1`:''; }
+async function api(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  let j={};try{j=await r.json()}catch(e){} if(j.msg)flash(j.msg, j.ok===false||!r.ok?'bad':(j.ok?'ok':'')); return j;}
+function flash(t,kind){$('msg').textContent=t; window._flashUntil=Date.now()+8000;
+  const T=$('toast'); if(!T||!t)return; const d=document.createElement('div'); d.className='t '+(kind||''); d.textContent=t; T.appendChild(d);
+  while(T.children.length>3)T.removeChild(T.firstChild);
+  setTimeout(()=>d.classList.add('fade'),kind=='bad'?7000:4000); setTimeout(()=>d.remove(),kind=='bad'?7600:4600); }
+let MSTEP=0.1;
+function mstepUI(){ $('mnt_step').innerHTML=[0.1,0.5].map(v=>`<button class="b" style="${MSTEP==v?'background:var(--acc);color:#fff':''}" onclick="MSTEP=${v};mstepUI()">${v*10}mm</button>`).join(''); }
+function mntRender(j){ if(!j)return; if(j.msg)$('mnt_msg').innerHTML=`<b style="color:${j.ok?'var(--ok)':'var(--bad)'}">${new Date().toLocaleTimeString()}</b> ${j.msg}`;
+  const m=j.mount||[0,0], ms=j.meas||[];
+  $('mnt_info').innerHTML=`지금 적용된 어긋남: 앞 <b>${(m[0]*10).toFixed(1)}mm</b> · 왼쪽 <b>${(m[1]*10).toFixed(1)}mm</b>`
+   +(j.target?` · 십자 (${j.target[0]}, ${j.target[1]})`:'')+(j.pos?` · 손끝 명령 (${j.pos.join(', ')})`:'')
+   +(ms.length?`<br>측정 ${ms.length}번: `+ms.map(r=>`[${r.t}] 앞 ${(r.a*10).toFixed(1)} · 왼 ${(r.b*10).toFixed(1)}mm (팔 오차 ${r.arm_err_mm}mm)`).join(' / ')
+   +(j.avg?` → 평균 앞 <b>${(j.avg.a*10).toFixed(1)}</b> · 왼 <b>${(j.avg.b*10).toFixed(1)}mm</b>, 흩어짐 ${(j.avg.spread*10).toFixed(1)}mm${j.avg.spread>0.2?' ⚠ 2mm 넘음: 손끝 맞추기를 다시 확인':''}`:''):''); }
+async function mnt(url,b){ $('mnt_msg').textContent='진행 중…'; mntRender(await api(url,b)); }
+function mjog(f,l,u){ mnt('/api/mount/jog',{fwd:f*MSTEP,left:l*MSTEP,up:u*MSTEP}); }
+mstepUI(); fetch('/api/config').then(r=>r.json()).then(c=>{const a=(c.config||c).aruco||{}; $('mnt_h').value=a.target_h_cm||0}).catch(()=>{}); fetch('/api/mount').then(r=>r.json()).then(mntRender).catch(()=>{});
+async function acCheck(){ $('ac_check').textContent='확인 중…'; const j=await api('/api/autocal/marker_check');
+  $('ac_check').innerHTML=`<b style="color:${j.ok?'var(--ok)':'var(--bad)'}">${new Date().toLocaleTimeString()}</b> ${j.msg||'응답 없음'}`; }
+async function poll(){try{S=await (await fetch('/api/state')).json(); render();}catch(e){$('msg').textContent='서버 연결 끊김'} }
+setInterval(poll,700); poll();
+
+function render(){
+  $('simtag').style.display=S.sim?'':'none';
+  $('errors').innerHTML=(S.errors||[]).map(e=>`<div class="err">${e}</div>`).join('');
+  if(S.msg&&!(Date.now()<(window._flashUntil||0)))$('msg').textContent=S.msg;
+  const cls=Object.values(S.model_names||{}); const opts=[...cls,'mixed'].map(c=>`<option>${c}</option>`).join('');
+  for(const id of ['rec_obj','ph_cls']) if($(id).dataset.k!=opts){$(id).innerHTML=opts;$(id).dataset.k=opts;if(id=='rec_obj')recDest();}
+  const aopts=['default',...cls].map(c=>`<option>${c}</option>`).join(''); if($('act_name').dataset.k!=aopts){$('act_name').innerHTML=aopts;$('act_name').dataset.k=aopts;}
+  // 자동
+  const a=S.auto; $('a_phase').textContent=a.running?a.phase:'대기';
+  drawTimer(a);
+  $('a_info').innerHTML=(a.target_n?`색종이에 놓은 것 확인 <b>${a.confirmed}/${a.target_n}</b> (다 확인돼야 끝남) · `:'')+`완료 <b>${a.done}</b> / 시도 ${a.attempts}`+(a.elapsed!=null?` · 경과 ${a.elapsed}s`:'')+(a.target?` · 대상 ${a.target.name} (${a.target.x}, ${a.target.y})`:'')+(a.dry_run&&a.running?' · DRY RUN':'')+(a.remaining?` · 남은 재질 종이 <b>${a.remaining.paper}</b> · 비닐 <b>${a.remaining.vinyl}</b> · 플라스틱 <b>${a.remaining.plastic}</b>`:'');
+  $('a_hist').innerHTML=(a.history||[]).slice().reverse().map(h=>`<tr><td>${h.t}s</td><td>${h.event=='시도'?(h.ok?'✅ ':'❌ ')+h.stage+' · '+(h.method=='act'?'ACT':'규칙')+(h.align&&!h.align.skipped&&(h.align.dx||h.align.dy)?` · 보정 ${h.align.dx},${h.align.dy}`:'')+(h.offset&&(h.offset.along||h.offset.perp)?` · 오프셋 ${h.offset.along},${h.offset.perp}${h.offset.learned?'(학습)':''}`:'')+(h.recheck?` · 손목 재확인 ${h.recheck.top}→${h.recheck.wrist}(${h.recheck.wrist_conf})`:'')+(h.drop?` · ${h.drop}`:'')+(h.variant&&h.variant!='base'?` · 방식 ${VAR_KO[h.variant]||h.variant}`:'')+(h.plan=='tilt'?` · 비스듬히 잡기${h.tilt&&h.tilt.pitch!=null?' ('+h.tilt.pitch+'°)':''}`:'')+(h.plan=='upright'?` · 세워 놓기${h.upright&&h.upright.staged?' (중간 자리)':''}`:'')+(h.pose_unsure?` · <span title="${h.pose_unsure.why}">자세 애매 → ${h.plan=='tilt'?'비스듬히':'위에서 수직'}</span>`:'')+(h.pose_check?` · 손목 확인: ${h.pose_check.result}${h.pose_check.wrist_aspect?' ('+h.pose_check.wrist_aspect+')':h.pose_check.wrist_fill?' ('+h.pose_check.wrist_fill+')':''}`:'')+(h.upright_skip?` · <span title="${h.upright_skip}">눕혀 놓음</span>`:''):h.event}${h.err?': '+h.err:''}</td><td>${h.obj||''}</td><td>${h.x0!=null?h.x0+', '+h.y0:(h.x!=null?h.x+', '+h.y:'')}</td><td>${h.sec?h.sec+'s':''}</td></tr>`).join('');
+  $('det_info').textContent=`카메라: ${S.detect_camera} (${(S.sources||{})[S.detect_camera]||'-'}) · 인식 ${S.detect_ms}ms · 좌표보정 ${S.calib[S.detect_camera].homography?'완료':'안 됨'}`;
+  const KO={paper:'종이',vinyl:'비닐',plastic:'플라스틱'};
+  const POSE=o=>(o.box_face?` <span class="pill" title="상자 모양 맞추기 (넓은 면 ${o.box_fit?.iou?.wide??'-'} · 좁은 면 ${o.box_fit?.iou?.narrow??'-'} · 섬 ${o.box_fit?.iou?.standing??'-'})">누움 · ${o.box_face=='wide'?'넓은 면 위':'좁은 면 위'}</span>`:o.pose_name=='side'?` <span class="pill" title="위에서 본 긴/짧 비율 ${o.aspect}">옆면${o.pose_applied?'':'(표시만)'}</span>`:o.lying_cup?` <span class="pill" title="T자 모양 (꽉 참 ${o.cup?.fill}) → 몸통을 옆-옆으로 (몸통 약 ${o.lying_cup.body_cm}cm)">누운 컵</span>`:o.lying?' <span class="pill">누움</span>':'')
+    +(o.pose_unsure?` <span class="pill w" title="${o.cup?`꽉 참 ${o.cup.fill} (선 컵 0.85 이상 · 누운 컵 0.78 이하)${o.cup.why?' · '+o.cup.why:''}`:`겹침: 선 ${o.stand_fit?.iou_stand} / 누움 ${o.stand_fit?.iou_lie}`} → 집으러 가서 손목 카메라로 확인">자세 애매</span>`:'')
+    +(o.cup&&o.cup.pose=='standing'?` <span class="pill" title="꽉 참 ${o.cup.fill} · 가운데 밝기 ${o.cup.bright??'-'}">${o.cup.kind=='upright'?'입구 위':o.cup.kind=='inverted'?'뒤집힘 (비스듬히 몸통)':'선 컵'}</span>`:'')
+    +(o.pose_fix=='standing'&&!o.lying?(o.stand_by=='ring'?` <span class="pill" title="위에서 뚜껑(입구) 고리가 보임 (${o.cap_ring})">섬 (뚜껑 고리)</span>`:` <span class="pill" title="길쭉해 보이지만 원근 때문 (겹침: 선 ${o.stand_fit?.iou_stand} / 누움 ${o.stand_fit?.iou_lie})">섬 (원근)</span>`):'')
+    +(o.touch>0.15?` <span class="pill w" title="윤곽의 ${Math.round(o.touch*100)}%가 다른 물체에 닿음 → 모양 판정을 믿지 않음">붙어 있음</span>`:'')
+    +(o.dup_fix?` <span class="pill w" title="${o.dup_fix.by} (신뢰도 ${o.dup_fix.score})">이름 바꿈 ← ${o.dup_fix.from}</span>`:'')+(o.dup?` <span class="pill w">같은 이름 중복</span>`:'')
+    +(o.recovered?` <span class="pill w" title="${o.recovered.why}">재검색</span>`:'')+NECK(o);
+  const NECK=o=>{if(!o.neck||o.in_zone)return '';const st=o.upright_st,ok=o.neck.ok&&st&&(st.mode=='direct'||st.mode=='stage');
+    const lab=!st?'계산 중…':st.mode=='direct'?'바로 세움':st.mode=='stage'?'중간 자리 거쳐 세움':'눕혀 놓음';
+    return ` <span class="pill ${ok?'ok':'w'}" title="${st?st.msg:'세워 놓기 가능 여부 계산 중'} · 화살표 = 목(좁은 끝) 방향, 위 카메라 화면 기준">목 <span style="display:inline-block;transform:rotate(${o.neck.img}deg)">➜</span> ${Math.round(o.neck.taper*100)}%${o.neck.ok?'':'?'} · ${lab}</span>`;};
+  $('objs').innerHTML=(S.objects||[]).map((o,i)=>o.is_zone?`<tr style="opacity:.75"><td>${i}</td><td>${o.name}</td><td>${KO[o.category]||o.category} 구역</td><td>${o.conf.toFixed(2)}</td>
+    <td class="mono">${o.x!=null?o.x+', '+o.y:'-'}</td><td colspan=2 class="sub">색종이 구역 (집지 않음, 놓는 위치)</td></tr>`
+    :`<tr><td>${i}</td><td>${o.name}${POSE(o)}</td><td><span class="mat ${o.category}">${KO[o.category]||o.category}</span></td><td>${o.conf.toFixed(2)}${o.conf<(CFG.recheck_conf||0.6)?' <span class="sub" title="손목 카메라로 재확인">?</span>':''}</td>
+    <td class="mono">${o.x!=null?o.x+', '+o.y:'-'}</td><td>${o.in_zone?'<span class="pill">분류됨</span>':o.in_workspace==null?'-':o.in_workspace?'<span class="pill ok">안</span>':'<span class="pill no">밖</span>'}</td>
+    <td style="white-space:nowrap"><button class="b" onclick="api('/api/goto_object',{index:${i}})">위로</button> <button class="b g" onclick="testGrasp(${i},${o.x??'null'},${o.y??'null'},'${o.name}')">집기 시험</button></td></tr>`).join('')||'<tr><td colspan=7 class="sub">검출 없음</td></tr>';
+  $('act_objs').innerHTML=(S.objects||[]).map((o,i)=>o.is_zone?'':`<tr><td>${i}</td><td>${o.name}${POSE(o)}</td><td>${KO[o.category]||o.category}</td><td>${o.conf.toFixed(2)}</td>
+    <td class="mono">${o.x!=null?o.x+', '+o.y:'-'}</td><td>${o.in_zone?'<span class="pill">분류됨</span>':o.in_workspace==null?'-':o.in_workspace?'<span class="pill ok">안</span>':'<span class="pill no">밖</span>'}</td>
+    <td><button class="b" onclick="actGoto(${i},'${o.name}')">위로</button></td></tr>`).join('')||'<tr><td colspan=7 class="sub">검출 없음</td></tr>';
+  // 서보
+  if(!$('servos').dataset.built){ $('servos').innerHTML=[1,2,3,4,5,6].map(i=>`<div class="servo"><span>서보 ${i}</span><input type="range" min="0" max="${i==5?270:180}" id="sv${i}" onchange="api('/api/servo',{id:${i},angle:+this.value})" oninput="sv${i}v.textContent=this.value"><span class="mono" id="sv${i}v"></span></div>`).join(''); $('servos').dataset.built=1;}
+  S.cmd.forEach((v,i)=>{const el=$('sv'+(i+1)); if(document.activeElement!==el){el.value=v;$('sv'+(i+1)+'v').textContent=Math.round(v);}});
+  $('tip').textContent=S.tip?`x ${S.tip[0]}, y ${S.tip[1]}, z ${S.tip[2]} cm, pitch ${S.tip[3]}°`:'-';
+  $('poses').innerHTML=Object.entries(S.poses||{}).map(([n,v])=>`<tr><td><b>${n}</b></td><td class="mono">${v.map(Math.round).join(', ')}</td>
+    <td><button class="b" onclick="api('/api/pose/go',{name:'${n}'})">이동</button> <button class="b" onclick="if(confirm('${n} 삭제?'))api('/api/pose/delete',{name:'${n}'})">삭제</button></td></tr>`).join('')||'<tr><td class="sub">저장된 자세 없음</td></tr>';
+  // 기록
+  const r=S.recorder, rc=S.rec; const secTag=r.sec!=null?` · <b style="color:${r.sec>r.act_sec?'var(--bad)':r.sec>0.8*r.act_sec?'var(--warn)':'inherit'}">${r.sec.toFixed(1)}초 / ACT ${r.act_sec}초</b>${r.sec>r.act_sec?' ⚠ 너무 김':''}`:'';
+  $('rec_info').innerHTML=r.running?`<span class="recdot"></span> <b>녹화 중</b> ${r.episode}${secTag} · ${r.n}프레임 · ${rc.fps}fps · 저장 대기 ${rc.writer.queue}${rc.writer.dropped?` · <span class="pill no">누락 ${rc.writer.dropped}</span>`:''}`:(rc.pending?'<span class="pill w">초기 자세로 이동 중… (조이스틱 건드리면 취소)</span>':(r.saving?'<span class="pill w">저장 중…</span>':'녹화 대기')+(r.act_start&&r.act_start.mode=='fixed'?` <span class="sub">· ACT 시작 높이: 바닥에서 ${r.act_start.z}cm ([위로] 가 이 높이로 감, 설정 → act.start_z_cm)</span>`:''));
+  if(!$('rec_phases').dataset.b){$('rec_phases').innerHTML=PH.map((p,i)=>`<button class="b phbtn" data-p="${p}" onclick="api('/api/record/phase',{phase:'${p}'})">${i} ${p||'미지정'}</button>`).join('');$('rec_phases').dataset.b=1;}
+  document.querySelectorAll('.phbtn').forEach(b=>b.classList.toggle('on',b.dataset.p===rc.phase));
+  const ec=S.ep_counts||{}; $('rec_counts').innerHTML='성공 에피소드 · '+Object.entries(KO).map(([k,v])=>`${v} <b>${(ec.by_dest||{})[k]||0}</b>`).join(' / ')+' &nbsp;|&nbsp; '+Object.entries(ec.by_obj||{}).map(([k,v])=>`${k} ${v}`).join(', ');
+  $('eps').innerHTML=(S.episodes||[]).slice().reverse().map(e=>`<tr><td class="mono">${e.name}</td><td>${e.object}</td><td>${e.task=='full'?'전체':'집기'}·${KO[e.dest]||e.dest||'-'}${e.torque_off?' ✋':''}${e.format=='video'?' 🎞':''}</td><td class="mono">${e.start_obj?`${e.start_obj.x}, ${e.start_obj.y}`:'<span class="sub">-</span>'}</td><td>${e.frames??''}${e.seconds?` <span class="sub">${e.seconds}s</span>`:''}</td>
+    <td>${e.success===true?'<span class="pill ok">성공</span>':e.success===false?'<span class="pill no">실패</span>':'-'}</td>
+    <td><button class="b" onclick="if(confirm('삭제?'))api('/api/record/delete',{name:'${e.name}'})">삭제</button></td></tr>`).join('');
+  $('act_models').textContent='모델: '+((S.act_models||[]).join(', ')||'없음');
+  calRender(); dcRender(); ikRender(); hwRender();
+  if(document.activeElement!==$('drop_mode'))$('drop_mode').value=S.drop_mode||'zone';
+  if(document.activeElement!==$('ex_set'))$('ex_set').value=S.exam_set||'small';
+  if($('ex_task')&&document.activeElement!==$('ex_task'))$('ex_task').value=S.task||'task1';
+  if($('ex_task_info'))$('ex_task_info').textContent=(S.task=='task2'?'잰 치수 안 씀 (기본 설정)':(S.dims_on?'잰 치수 사용 중':'잰 치수 꺼짐 (규칙 탭)'));
+  if(document.activeElement!==$('ex_cycle'))$('ex_cycle').value=S.cycle_pose||'home';
+  if(S.release){ if(document.activeElement!==$('ex_dh')){$('ex_dh').value=S.release.drop_height_cm;$('ex_dhv').textContent=S.release.drop_height_cm;}
+    if(document.activeElement!==$('ex_lift')){$('ex_lift').value=S.release.lift_cm;$('ex_liftv').textContent=S.release.lift_cm;} }
+  $('ex_fmt').textContent=S.model_fmt=='ncnn'?'NCNN':'PyTorch (.pt)';
+  $('exam_badge').innerHTML=S.exam_mode?'<span class="pill ok">시험 모드</span>':'<span class="pill w">연습 설정</span>';
+  if(S.pick_order){ if(!PO_EDIT){PO=(S.pick_order.order||[]).slice();} $('po_en').checked=!!S.pick_order.enabled; poRender(); }
+  if(S.zone_teach){ const pts=S.zone_teach.points||{}; $('zt_en').checked=S.zone_teach.enabled!==false;
+    const h=['plastic','vinyl','paper'].map(c=>{const p=pts[c]; const zc=zcOf(c); return `<tr><td><span style="color:${zc[1]}">■</span> ${zc[0]} · ${({paper:'종이',vinyl:'비닐',plastic:'플라스틱'})[c]}</td>
+      <td class="mono">${p?`(${p.x}, ${p.y}) · ${p.when||''}`:'<span class="sub">없음 (카메라 위치 사용)</span>'}</td>
+      <td style="white-space:nowrap"><button class="b p" onclick="api('/api/zone_teach',{cat:'${c}'})">이 위치 저장</button>
+      ${p?`<button class="b" onclick="api('/api/zone_teach/go',{cat:'${c}'})">위로 가 보기</button> <button class="b" onclick="api('/api/zone_teach/delete',{cat:'${c}'})">삭제</button>`:''}</td></tr>`}).join('');
+    if($('zt_rows').dataset.k!=h){$('zt_rows').innerHTML=h;$('zt_rows').dataset.k=h;} }
+  if(document.activeElement!==$('show_arc'))$('show_arc').checked=S.show_arc!==false;
+  $('wa_st').innerHTML=S.work_mode!=='mat'?'':(S.mat_set?'<span class="pill ok">작업판 저장됨</span> (위 화면 연두색 선)':'<span class="pill no">작업판 미설정</span> → 지금은 팔이 닿는 곳 모두 대상');
+  if(document.activeElement!==$('work_mode'))$('work_mode').value=S.work_mode||'mat';
+  const ZC={paper:zcOf('paper')[0],vinyl:zcOf('vinyl')[0],plastic:zcOf('plastic')[0]};
+  $('zone_info').innerHTML=['paper','vinyl','plastic'].map(c=>{const z=(S.zones||{})[c];
+    return `${KO[c]}(${ZC[c]}) ${z?`<span class="mono">(${z.x}, ${z.y})</span>${z.age>60?` <span class="sub">${Math.round(z.age/60)}분 전</span>`:''}`:'<span class="pill no">못 봄</span>'}`}).join(' · ');
+  $('lock_info').textContent='고정된 카메라: '+((S.cam_lock||[]).join(', ')||'없음 (자동 노출)');
+  const d=S.drift||{}; $('drift_info').innerHTML=d.px==null?`<span class="sub">${d.msg||'검사 전'}</span>`
+    :`<span class="pill ${d.px>(CFG.drift_px_warn||8)?'no':'ok'}">${d.px>(CFG.drift_px_warn||8)?'밀림':'정상'}</span> 기준 대비 ${d.px}px · ${d.rot}° · 일치점 ${d.inliers}`;
+  const it=S.init; if(it){ const v=(S.poses||{})[it.name];
+    $('init_info').innerHTML=it.saved?`저장됨 (<b>${it.name}</b>): <span class="mono">${v.map(Math.round).join(', ')}</span>`:'<span class="pill no">아직 저장 안 됨</span>';
+    if(document.activeElement!==$('init_onstart'))$('init_onstart').checked=it.on_start;
+    if(document.activeElement!==$('init_after'))$('init_after').checked=it.after_auto; }
+}
+// ---- 집기 시험 / 통계 / 보정
+function testGrasp(i,x,y,name){ if(!confirm('이 물체를 실제로 집어봐요. 주변을 비웠나요?'))return; api('/api/test_grasp',{index:i,x:x,y:y,name:name,place:$('tg_place').value}); }
+async function loadStats(){const st=await (await fetch('/api/stats')).json(); $('st_total').textContent=`총 ${st.total}회 시도`;
+  const MK={rule:'규칙',act:'ACT'};
+  $('st_method').innerHTML=st.by_method.map(r=>`<tr><td><b>${MK[r.key]||r.key}</b></td><td>${r.n}</td><td>${r.ok}</td><td>${r.rate}%${ciTxt(r.ci)}</td><td>${r.avg_sec}s</td><td class="sub">${Object.entries(r.fail).map(([k,v])=>k+' '+v).join(', ')}</td></tr>`).join('')||'<tr><td colspan=6 class="sub">기록 없음</td></tr>';
+  $('st_cause').innerHTML=Object.entries(st.by_cause||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} <b>${v}</b>`).join(' · ')||'아직 없음';
+  $('st_obj').innerHTML=st.by_object.map(r=>`<tr><td>${r.key.replace('rule','규칙').replace('act','ACT')}</td><td>${r.n}</td><td>${r.rate}%${ciTxt(r.ci)}</td><td>${r.avg_sec}s</td></tr>`).join('');}
+const SHOT={before_top:'시작 (위)',before_wrist:'시작 (손목)',above_wrist:'물체 위 (손목)',lift_wrist:'들어올린 뒤 (손목)',after_top:'다시 본 화면 (위)'};
+async function loadFails(){ const L=await (await fetch('/api/failures')).json();
+  $('fail_list').innerHTML=L.map(f=>`<div style="border:1px solid var(--line);border-radius:8px;padding:8px">
+    <div><b>${f.obj}</b> · ${f.stage||''} · <span style="color:var(--bad)">${f.cause||'원인 미판정'}</span>${f.retry_mode?` · 재시도 방식 ${f.retry_mode}`:''}${f.grip&&f.grip.contact?` · 닿음 감지 ${f.grip.at}°`:''} <span class="sub">${f.name.slice(0,15)}</span></div>
+    <div style="display:flex;gap:6px;overflow-x:auto;margin-top:6px">${f.files.map(fn=>{const k=fn.replace('.jpg','');
+      return `<a href="/failures/${f.name}/${fn}" target="_blank" style="text-align:center;font-size:11px;color:var(--sub)"><img src="/failures/${f.name}/${fn}" style="height:96px;border-radius:4px;display:block">${SHOT[k]||k}</a>`}).join('')}</div></div>`).join('')
+    ||'<div class="sub">실패 기록 없음</div>'; }
+const VAR_KO={base:'기본',rot90:'손목90°','along+':'긴축+1','along-':'긴축-1',low:'더 낮게',press:'눌러 쥐기',knot:'매듭 쪽','edge+':'끝 가장자리','edge-':'반대 끝'};
+const KIND_KO={round:'둥근·세운 물체',long:'길쭉한 물체',soft:'말랑한 물체',flat:'납작한 물체'};
+async function loadVariants(){ const V=await (await fetch('/api/variants')).json();
+  $('var_tbl').innerHTML=Object.entries(V.classes).map(([c,v])=>{const s=V.stats[c];
+    return `<div style="border:1px solid var(--line);border-radius:8px;padding:6px 8px"><b>${c}</b> <span class="sub">${KIND_KO[v.kind]||v.kind}${s?` · 전체 성공률 ${Math.round(s.p*100)}% · 평균 ${Math.round(s.sec)}s`:''}</span>
+      <table>${v.rows.map(r=>{const n=r.ok+r.fail;return `<tr><td>${r.label}</td><td class="mono">${r.ok}/${n}</td><td>${n?Math.round(100*r.ok/n)+'%':'-'}</td></tr>`}).join('')}</table></div>`}).join(''); }
+let MAP=null;
+async function loadMap(){ MAP=await (await fetch('/api/episodes/map')).json();
+  const objs=[...new Set(MAP.points.map(p=>p.object))]; const sel=$('map_obj'), cur=sel.value;
+  sel.innerHTML='<option value="">전체</option>'+objs.map(o=>`<option ${o==cur?'selected':''}>${o}</option>`).join(''); drawMap(); }
+function drawMap(){ if(!MAP)return; const R=MAP.radius+3, W=420, Hh=260, s=Hh/(R+2), cx=W/2, cy=Hh-14;
+  const P=(x,y)=>[cx - y*s, cy - x*s];      // 위 = 로봇 정면(+x), 왼쪽 = +y
+  const fo=$('map_obj').value, ft=$('map_task').value;
+  const pts=MAP.points.filter(p=>(!fo||p.object==fo)&&(!ft||p.task==ft));
+  // 구역 격자: 거리 3칸 × 방향 3칸
+  const rb=[MAP.min_r, (MAP.min_r+MAP.radius)/2-2, (MAP.min_r+MAP.radius)/2+3, MAP.radius], ab=[-90,-30,30,90];
+  let cells='', gaps=0;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){ const r0=rb[i], r1=rb[i+1], a0=ab[j], a1=ab[j+1];
+    const n=pts.filter(p=>p.success===true&&(()=>{const r=Math.hypot(p.x,p.y), a=Math.atan2(p.y,p.x)*180/Math.PI; return r>=r0&&r<r1&&a>=a0&&a<a1})()).length;
+    if(!n)gaps++;
+    const am=(a0+a1)/2*Math.PI/180, rm=(r0+r1)/2, [tx,ty]=P(rm*Math.cos(am), rm*Math.sin(am));
+    const arc=(r,a)=>P(r*Math.cos(a*Math.PI/180), r*Math.sin(a*Math.PI/180));
+    const [x1,y1]=arc(r0,a0),[x2,y2]=arc(r1,a0),[x3,y3]=arc(r1,a1),[x4,y4]=arc(r0,a1);
+    cells+=`<path d="M${x1},${y1} L${x2},${y2} A${r1*s},${r1*s} 0 0 0 ${x3},${y3} L${x4},${y4} A${r0*s},${r0*s} 0 0 1 ${x1},${y1} Z" fill="${n?'rgba(46,160,67,'+Math.min(.35,.08+n*.04)+')':'rgba(220,60,60,.10)'}" stroke="#bbb" stroke-width=".6"/>
+      <text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" fill="${n?'#1d6b33':'#c33'}">${n}</text>`; }
+  const dots=pts.map(p=>{const [x,y]=P(p.x,p.y); const col=p.success===true?'#2e7d32':p.success===false?'#c62828':'#888';
+    let ln=''; if(p.axis!=null){const a=p.axis*Math.PI/180,[x2,y2]=P(p.x+1.6*Math.cos(a),p.y+1.6*Math.sin(a)),[x3,y3]=P(p.x-1.6*Math.cos(a),p.y-1.6*Math.sin(a)); ln=`<line x1="${x3}" y1="${y3}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2"/>`;}
+    return `${ln}<circle cx="${x}" cy="${y}" r="4" fill="${p.success===true?col:'#fff'}" stroke="${col}" stroke-width="1.5"><title>${p.name} ${p.object} (${p.x}, ${p.y})</title></circle>`}).join('');
+  let outs='', oN=0, oOk=0;
+  if($('map_out')&&$('map_out').checked) for(const q of (MAP.outcomes||[])){ const mm=$('map_meth').value;
+    if((mm&&q.method!=mm)||(fo&&q.object!=fo)) continue; oN++; if(q.ok)oOk++; const [x,y]=P(q.x,q.y);
+    outs+= q.ok?`<path d="M${x},${y-5} L${x+4.5},${y+3.5} L${x-4.5},${y+3.5} Z" fill="#2e7d32" opacity=".75"><title>${q.object} 성공 (${q.method})</title></path>`
+      :`<g stroke="#c62828" stroke-width="2.2"><line x1="${x-4}" y1="${y-4}" x2="${x+4}" y2="${y+4}"/><line x1="${x-4}" y1="${y+4}" x2="${x+4}" y2="${y-4}"/><title>${q.object} 실패: ${q.stage||''} (${q.method})</title></g>`; }
+  const zones=Object.entries(MAP.zones||{}).map(([c,z])=>{const [x,y]=P(z.x,z.y); return `<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="${{paper:'#e53935',vinyl:'#43a047',plastic:'#1e88e5'}[c]}" opacity=".5"/>`}).join('');
+  const [bx,by]=P(0,0);
+  $('map_svg').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:520px;background:#fafaf8;border:1px solid var(--line);border-radius:8px">
+    ${cells}${zones}<rect x="${bx-14}" y="${by-6}" width="28" height="14" fill="#555"/><text x="${bx}" y="${by+20}" text-anchor="middle" font-size="10" fill="#777">로봇</text>
+    <text x="8" y="14" font-size="10" fill="#999">↑ 정면(+x)  ← 왼쪽(+y)</text>${dots}${outs}</svg>`;
+  const ok=pts.filter(p=>p.success===true).length;
+  $('map_info').innerHTML=`시작 위치가 기록된 시연 ${pts.length}개 (성공 ${ok}) · 비어 있는 구역 <b style="color:${gaps?'var(--bad)':'var(--ok)'}">${gaps}/9</b>`+(oN?` · 실제 실행 ${oN}번 중 성공 <b>${Math.round(100*oOk/oN)}%</b>`:''); }
+async function preflight(){ $('pf_sum').textContent='점검 중…'; fetch('/api/config').then(r=>r.json()).then(c=>{$('bz_en').checked=!!(c.buzzer||{}).enabled;}); const r=await (await fetch('/api/preflight')).json();
+  const IC={ok:'✅',warn:'⚠️',fail:'❌'};
+  $('pf_sum').innerHTML=`${r.when} · ✅ ${r.count.ok} · ⚠️ ${r.count.warn} · ❌ ${r.count.fail}`+(r.count.fail?' <b style="color:var(--bad)">❌ 먼저 해결하세요</b>':' <b style="color:var(--ok)">시작해도 돼요</b>');
+  $('pf_list').innerHTML=r.items.sort((a,b)=>({fail:0,warn:1,ok:2}[a.status]-{fail:0,warn:1,ok:2}[b.status])).map(i=>`<tr><td>${IC[i.status]}</td><td>${i.name}</td><td class="sub">${i.detail}</td><td class="sub">${i.status!='ok'?'→ '+i.fix:''}</td></tr>`).join(''); }
+async function loadMock(){ const M=await (await fetch('/api/mock')).json();
+  const ZC={paper:[...zcOf('paper'),'종이'],vinyl:[...zcOf('vinyl'),'비닐'],plastic:[...zcOf('plastic'),'플라스틱']};
+  $('mk_layout').innerHTML=M.layout.map(i=>`<tr><td>${i.i}</td><td>${i.name}${i.pose_hint?` <b style="color:var(--acc)">${i.pose_hint}</b> <span class="sub">${i.cell_ko}</span>`:''}</td><td class="mono">(${i.x}, ${i.y})</td>
+    <td style="white-space:nowrap">${Object.entries(ZC).map(([k,v])=>`<button class="b" title="${v[2]}" style="padding:2px 7px;${i.truth==k?`background:${v[1]};color:#fff;border-color:${v[1]}`:''}" onclick="api('/api/mock/truth',{i:${i.i},category:'${k}',remember:true}).then(loadMock)">${v[0]}</button>`).join('')}${i.truth?'':' <b style="color:var(--bad)">정답?</b>'}</td>
+    <td>${i.placed?'✅':''}${i.seen?' 👁':''}</td></tr>`).join('')||'<tr><td class="sub">새 배치를 만드세요</td></tr>';
+  const L=M.last, KO={paper:'종이',vinyl:'비닐',plastic:'플라스틱'};
+  $('mk_last').innerHTML=L?`<b>확인 정답 ${L.correct}/${L.max}</b> · 미확인 <b style="color:${L.unconfirmed?'var(--warn)':'inherit'}">${L.unconfirmed??0}</b> · 완주 <b>${L.complete||'-'}</b> · 점수 ${L.pct}%${L.all_correct?' 🎉 전부 성공(확인됨)':''} · 첫 시도에 든 것 확인 ${L.first_lift_ok??'-'}개<br>
+    미시도 ${L.untried??'-'}개 · 재시도에 쓴 시간 ${L.retry_sec??'-'}초 · 마지막 놓기 ${L.t_last_release??'-'}초 · 마지막 확인 ${L.t_last_confirm??'-'}초 · 팔 복귀 ${L.t_return??'-'}초${L.after_deadline?` · 마감 뒤 시작 ${L.after_deadline}번`:''}${L.unscored?` · <b style="color:var(--bad)">정답 미입력 ${L.unscored}개</b>`:''}${L.unconfirmed?` · <b style="color:var(--warn)">놓은 곳을 확인 못 한 물체 ${L.unconfirmed}개 → 점수에서 빠짐 (판독으로 확정)</b>`:''}
+    ${L.fail_types?'<br>실패 종류: '+Object.entries(L.fail_types).filter(([k,v])=>v).map(([k,v])=>`${k} ${v}`).join(' · '):''}
+    <table>${L.rows.map(r=>`<tr><td>${r.i??''}</td><td>${r.name}</td><td>${r.score??'미확정'}</td><td class="sub">${r.why}${r.truth?` (정답 ${KO[r.truth]})`:''}${r.zone_src?` · ${r.zone_src}`:''}</td><td class="sub">${r.fail_type||''}</td><td class="sub">${r.attempts}회 ${r.sec}s${r.t_release!=null?' · '+r.t_release+'초에 놓음':''}</td></tr>`).join('')}</table>`:'아직 없음';
+  $('mk_hist').innerHTML=M.history.length?'지난 모의 시험: '+M.history.slice(-10).map(h=>`${h.when} <b>${h.pct}%</b>`).join(' · ')+` · 평균 <b>${Math.round(M.history.reduce((s,h)=>s+h.pct,0)/M.history.length)}%</b>`:'';
+  const O=M.overall||{}; let st=O.n?`누적 정답률 <b>${O.rate}%</b> (${O.k}/${O.n}, 95% 구간 ${O.ci[0]}~${O.ci[1]}%)`:'';
+  const G=Object.entries(M.groups||{}); if(G.length>1) st+=' · 설정별: '+G.map(([g,v])=>`${g} <b>${v.rate}%</b> (${v.ci[0]}~${v.ci[1]}, ${v.runs}회)`).join(' / ')
+    +(M.groups_overlap===true?' → <b>구간이 겹쳐요: 아직 어느 쪽이 낫다고 단정 못 함, 더 해 보세요</b>':M.groups_overlap===false?' → <b style="color:var(--ok)">구간이 안 겹쳐요: 차이가 있다고 봐도 돼요</b>':'');
+  $('mk_stat').innerHTML=st;
+  const live=S.auto&&S.auto.running&&S.auto.phase_times;
+  $('mk_phase').innerHTML=live?phaseBar(S.auto.phase_times,'지금 실행 단계별 시간'):(L&&L.phase_times&&Object.keys(L.phase_times).length?phaseBar(L.phase_times,'최근 모의 시험 단계별 시간'):'')
+    +(Object.keys(M.phase_avg||{}).length?phaseBar(M.phase_avg,'모의 시험 평균 단계별 시간 — 가장 긴 막대부터 줄이세요'):'');
+  abRender(M);
+  $('mk_timer').textContent=M.running&&M.left!=null?`⏱ ${Math.floor(M.left/60)}:${String(Math.max(0,M.left%60)).padStart(2,'0')}`:''; }
+setInterval(()=>{ if(document.querySelector('.page.on')?.dataset.tab=='실시간·자동' && S.auto && S.auto.running) loadMock(); },1000);
+async function loadAC(){ const A=await (await fetch('/api/autocal')).json(); const R=A.result||{};
+  const c=CFG.aruco||{}; if(document.activeElement!==$('ac_cap'))$('ac_cap').checked=!!(c.cap||{}).enabled; if(document.activeElement!==$('ac_capf'))$('ac_capf').value=(c.cap||{}).face_mm||44;
+  for(const [id,v] of [['ac_id',c.id],['ac_dz',c.dz_cm],['ac_grid',c.grid],['ac_h',(c.heights||[]).join(',')]]) if(document.activeElement!==$(id)&&v!=null)$(id).value=v;
+  if($('ac_h').redraw)$('ac_h').redraw();
+  $('ac_phase').textContent=A.running?`${A.phase} (${A.progress[0]}/${A.progress[1]})`:A.phase;
+  let info=''; if(R.mean_cm!=null) info+=`<b>격자 측정</b> ${R.when||''}: 마커 ${R.found}/${R.total}곳 · 평균 오차 <b>${R.mean_cm}cm</b> · 최대 ${R.max_cm}cm<br>`;
+  if(R.fit) info+=`<b>팔 치수 맞춤</b>: 오차 ${R.fit.before_rms} → <b>${R.fit.after_rms}cm</b><br>`+Object.entries(R.fit.params).map(([k,v])=>`${k} ${R.fit.start[k]} → <b>${v}</b>`).join(' · ')+'<br>';
+  if(R.fit){ const big=Object.entries(R.fit.params).filter(([k,v])=>k.startsWith('off')&&Math.abs(v)>5);
+    if(big.length) info+=`<b style="color:var(--warn)">⚠ ${big.map(([k,v])=>k.replace('off','')+'번 관절 '+v+'°').join(', ')} — 5° 넘게 어긋남.</b> 소프트웨어 보정보다 서보 자체 기준 각도를 먼저 맞추는 게 좋아요: 모두 90° → 토크 해제 → 손으로 바르게 → Yahboom <code>Arm_serial_servo_write_offset_switch(id)</code> → 자동 보정 다시 (10° 넘으면 서보 혼을 다시 끼우기)<br>`; }
+  if(R.probe) info+=`<b>테이블 높이</b> ${R.probe.when}: `+(R.probe.mean_z!=null?`평균 ${R.probe.mean_z}cm 에서 닿음 (곳마다 차이 ${R.probe.spread}cm) → d1 ${R.probe.d1_now} → <b>${R.probe.d1_suggest}</b>`:'닿음 감지 못 함')+'<br>';
+  if(R.repeat) info+=`<b>반복 정확도</b> ${R.repeat.when}: `+Object.entries(R.repeat).filter(([k])=>k!='when').map(([k,v])=>`${k} 흩어짐 ${v.spread_max}cm`).join(' / ');
+  $('ac_info').innerHTML=info||'아직 측정 없음';
+  const S2=(A.samples||[]).filter(s=>s.found); const W=400,Hh=230,s=Hh/26,cx=W/2,cy=Hh-10, P=(x,y)=>[cx-y*s,cy-x*s];
+  const ar=S2.map(p=>{const [x1,y1]=P(p.tx,p.ty),k=6,[x2,y2]=P(p.tx+p.ex*k,p.ty+p.ey*k); const e=Math.hypot(p.ex,p.ey);
+    const col=e<0.5?'#2e7d32':e<1.2?'#e6a700':'#c62828'; return `<circle cx="${x1}" cy="${y1}" r="2.5" fill="${col}"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.6"><title>(${p.tx}, ${p.ty}, z ${p.z}) 오차 ${e.toFixed(2)}cm</title></line>`}).join('');
+  $('ac_map').innerHTML=S2.length?`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;background:#fafaf8;border:1px solid var(--line);border-radius:8px">
+    <path d="M${P(0,23)[0]},${P(0,23)[1]} A${23*s},${23*s} 0 0 1 ${P(0,-23)[0]},${P(0,-23)[1]}" fill="none" stroke="#ccc"/>${ar}
+    <rect x="${cx-12}" y="${cy-6}" width="24" height="10" fill="#555"/><text x="6" y="14" font-size="10" fill="#999">오차 화살표 ×6 · 초록 &lt;0.5 · 노랑 &lt;1.2 · 빨강 cm</text></svg>`:''; }
+function acSave(){ const fm=+$('ac_capf').value||44; api('/api/config',{aruco:{id:+$('ac_id').value,dz_cm:+$('ac_dz').value,grid:+$('ac_grid').value,
+  cap:{...((CFG.aruco||{}).cap||{}),enabled:$('ac_cap').checked,face_mm:fm,marker_mm:Math.max(20,fm-10)},
+  heights:$('ac_h').value.split(',').map(Number).filter(v=>!isNaN(v))}}).then(()=>fetch('/api/config').then(r=>r.json()).then(j=>{CFG=j;loadAC();})); }
+let acWas=false; setInterval(()=>{ if(document.querySelector('.page.on')?.dataset.tab=='위치 보정' && (S.autocal&&S.autocal.running||acWas)){acWas=S.autocal&&S.autocal.running; loadAC();} },1500);
+async function loadSnaps(){ const L=await (await fetch('/api/snapshots')).json();
+  $('sn_list').innerHTML=L.map(s=>`<tr><td class="mono sub">${s.dir}</td><td>${s.name||''}${s.models?' (모델 포함)':''}</td><td class="sub">${s.when||''}</td>
+    <td style="white-space:nowrap"><button class="b p" onclick="if(confirm('${s.name} 상태로 되돌릴까요? (지금 상태는 자동 백업)'))api('/api/snapshot/restore',{dir:'${s.dir}'}).then(loadSnaps)">복원</button>
+    <a class="b" href="/download/snapshot/${s.dir}.zip">⬇</a> <button class="b r" onclick="if(confirm('삭제할까요?'))api('/api/snapshot/delete',{dir:'${s.dir}'}).then(loadSnaps)">삭제</button></td></tr>`).join('')||'<tr><td class="sub">백업 없음</td></tr>'; }
+async function snapUpload(){ const f=$('sn_file').files[0]; if(!f)return alert('zip 파일을 고르세요'); const fd=new FormData(); fd.append('file',f);
+  const r=await (await fetch('/api/snapshot/upload',{method:'POST',body:fd})).json(); flash(r.msg); loadSnaps(); }
+async function loadOV(){ const s=await (await fetch('/api/ov/status')).json();
+  $('ov_en').checked=!!s.enabled; if(document.activeElement!==$('ov_model')){ const ms=['yoloe-11s-seg.pt','yoloe-11m-seg.pt','yoloe-v8s-seg.pt','yoloe-26n-seg.pt','yoloe-26s-seg.pt']; if(s.model&&!ms.includes(s.model))ms.unshift(s.model); $('ov_model').innerHTML=ms.map(m=>`<option ${m==s.model?'selected':''}>${m}</option>`).join(''); }
+  if(document.activeElement!==$('ov_prompts'))$('ov_prompts').value=JSON.stringify(s.prompts,null,1);
+  if(document.activeElement!==$('ov_gmax'))$('ov_gmax').value=CFG.gripper_max_open_cm??6;
+  $('ov_st').innerHTML=(s.enabled?'<b style="color:var(--ok)">켜짐</b>':'꺼짐')+` · ${s.loaded?'로드됨'+(s.ms?' '+s.ms+'ms':''):'아직 로드 안 함'}`+(s.error?` · <span style="color:var(--bad)">${s.error}</span>`:''); }
+async function ovSavePrompts(){ let p; try{p=JSON.parse($('ov_prompts').value)}catch(e){return flash('JSON 형식이 틀렸어요')}
+  const bad=Object.entries(p).filter(([k,v])=>!['paper','vinyl','plastic'].includes(v)); if(bad.length)return flash('재질은 paper / vinyl / plastic 중 하나: '+bad.map(b=>b[0]).join(', '));
+  await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({open_vocab:{prompts:p}})});
+  flash('찾을 말 저장 — 다음 인식 때 다시 로드'); loadOV(); }
+async function ovTest(){ flash('예비 인식 중… (처음엔 다운로드로 오래 걸릴 수 있어요)'); const r=await api('/api/ov/test');
+  const KO={paper:'종이',vinyl:'비닐',plastic:'플라스틱'};
+  $('ov_rows').innerHTML=(r.rows||[]).map(x=>`<tr><td>${x.name}</td><td>${x.conf}</td><td><b>${KO[x.material]||x.material}</b></td><td class="sub">${x.main?'우리 모델: '+x.main+' '+x.main_conf:'우리 모델이 못 찾음 → 새로 추가될 물체'}</td></tr>`).join(''); loadOV(); }
+async function loadQA(redo){ const Q=await (await fetch('/api/episodes/qa'+(redo?'?redo=1':''))).json(); const IC={ok:'✅',warn:'⚠️',bad:'❌'};
+  $('qa_sum').innerHTML=`✅ ${Q.count.ok} · ⚠️ ${Q.count.warn} · ❌ ${Q.count.bad}`;
+  $('qa_obj').innerHTML=Object.entries(Q.by_object).map(([o,b])=>`<span class="pill">${o}: 깨끗 <b>${b.clean}</b>/50 · 성공 확인 <b>${b.checked}</b> <progress max="50" value="${b.clean}" style="width:70px"></progress></span>`).join(' ');
+  $('qa_list').innerHTML=Q.episodes.slice().reverse().map(e=>`<tr><td>${IC[e.level]||''}</td><td class="mono sub">${e.name}</td><td>${e.object||''}</td><td>${e.sec??''}</td>
+    <td>${e.idle_pct!=null?e.idle_pct+'%':''}</td><td>${e.closed===undefined?'':e.closed?'닫음':'<b style="color:var(--warn)">덜 닫힘</b>'}</td>
+    <td style="white-space:nowrap">${e.checked?(e.success?'✅':'❌'):''} <button class="b" style="padding:2px 6px" onclick="qaView('${e.name}')">확인</button></td>
+    <td class="sub">${(e.issues||[]).join(' · ')}</td></tr>`).join('')||'<tr><td class="sub">시연 없음</td></tr>'; }
+function qaView(n){ const v=$('qa_view'); v.style.display='block';
+  v.innerHTML=`<div class="row"><b>${n}</b> — 왼쪽 = 닫히는 순간, 오른쪽 = 들어 올린 직후 (위: 손목, 아래: 위 카메라)
+    <button class="b g" onclick="api('/api/episodes/label',{name:'${n}',success:true}).then(()=>loadQA(0))">✅ 성공 (물체가 들림)</button>
+    <button class="b r" onclick="api('/api/episodes/label',{name:'${n}',success:false}).then(()=>loadQA(0))">❌ 실패</button>
+    <button class="b" onclick="$('qa_view').style.display='none'">닫기</button></div>
+    <img src="/api/episodes/${n}/keyframes.jpg?t=${Date.now()}" style="max-width:100%;border-radius:6px" onerror="this.replaceWith('화면을 만들 수 없어요 (joints.csv 없음?)')">`; }
+async function loadActSt(){ const A=await (await fetch('/api/act/status')).json(); const s=A.stats||{}; $('act_ens').checked=!!A.ensemble;
+  $('act_st').innerHTML=s.real_hz!=null?`마지막 실행 ${s.when}: <b style="color:${s.ok?'var(--ok)':'var(--bad)'}">${s.real_hz}Hz</b> / 목표 ${s.target_hz}Hz · 추론 평균 ${s.infer_ms}ms (최대 ${s.infer_max_ms}) · 늦은 스텝 ${s.late}/${s.steps} · ensemble ${s.ensemble?'켬':'끔'}<br>유효 영상 ${s.frames_valid??'-'}/${s.frames_asked??'-'} · 추론 ${s.infer??'-'}번${s.infer_err?` (오류 ${s.infer_err})`:''} · 팔 명령 ${s.sent??'-'}번${s.send_fail?` (실패 ${s.send_fail})`:''} · ${s.valid===false?`<b style="color:var(--bad)">무효: ${s.why} → 규칙 집기로 넘어감</b>`:'<b style="color:var(--ok)">실제로 보고 움직임</b>'}`:'아직 ACT 실행 기록 없음 — [추론 속도 측정] 으로 미리 확인';
+  const L=A.light||{}; $('act_light').innerHTML=(L.ok===false?'⚠️ ':L.ok?'✅ ':'')+(L.msg||''); }
+async function loadVerify(){ const S2=await (await fetch('/api/verify/stats')).json(); const c=await (await fetch('/api/config')).json(); CFG=c;
+  const gv=c.grasp_verify||{}; if(document.activeElement!==$('gv_roi'))$('gv_roi').value=(gv.roi||[]).join(','); if(document.activeElement!==$('gv_thr'))$('gv_thr').value=gv.diff_thr;
+  $('gv_top').checked=!!gv.top; $('cg_en').checked=!!(c.contact_grasp||{}).enabled; $('vt_en').checked=!!(c.vote||{}).enabled;
+  $('gv_info').innerHTML=`빈 그리퍼 기준 사진: <b>${S2.ref?'있음':'없음'}</b> · 사람 확인 표본 (쥠 ${S2.holding.n}개 ${S2.holding.min??'-'}~${S2.holding.max??'-'} / 빈손 ${S2.empty.n}개 ${S2.empty.min??'-'}~${S2.empty.max??'-'}) · 자동 기록 ${S2.n-S2.holding.n-S2.empty.n}개`
+    +(S2.suggest_thr!=null?` · <b>추천 기준 ${S2.suggest_thr}</b> (이 기준 오판 ${S2.errors_at_thr}건) <button class="b" onclick="api('/api/config',{grasp_verify:{diff_thr:${S2.suggest_thr}}}).then(loadVerify)">적용</button>`
+      :S2.no_suggest_why?` · <b style="color:var(--bad)">추천 보류: ${S2.no_suggest_why}</b>`:' · 사람 확인 표본(빈손·쥠)이 3개씩 쌓이면 기준 점수를 추천해요')
+    +(S2.saved_by_camera?` · 서보만 봤으면 실패로 버렸을 성공 <b>${S2.saved_by_camera}번</b>`:''); }
+function gvSave(){ const roi=$('gv_roi').value.split(',').map(Number); if(roi.length!=4||roi.some(isNaN))return flash('roi 는 숫자 4개 (예: 0.3,0.45,0.7,1.0)');
+  api('/api/config',{grasp_verify:{roi,diff_thr:+$('gv_thr').value,top:$('gv_top').checked},contact_grasp:{enabled:$('cg_en').checked},vote:{enabled:$('vt_en').checked}}).then(loadVerify); }
+function ciTxt(ci){ return ci&&ci[0]!=null?` <span class="sub">(${ci[0]}~${ci[1]})</span>`:''; }
+function phaseBar(pt,title){ const e=Object.entries(pt||{}); if(!e.length)return ''; const tot=e.reduce((s,[k,v])=>s+(v.sec??v),0)||1;
+  const C={관측:'#8e8e8e',접근:'#1e88e5',정렬:'#7e57c2',집기:'#e53935',확인:'#fb8c00',운반:'#43a047',기타:'#bbb'};
+  return `<div class="sub" style="margin-top:6px">${title}</div><div style="display:flex;height:16px;border-radius:4px;overflow:hidden;border:1px solid var(--line)">`+
+    e.map(([k,v])=>{const s=v.sec??v; return `<div title="${k} ${s}초" style="width:${100*s/tot}%;background:${C[k]||'#bbb'}"></div>`}).join('')+'</div><div class="sub">'+
+    e.map(([k,v])=>{const s=v.sec??v; return `<span style="color:${C[k]||'#777'}">■</span> ${k} ${s}초 (${Math.round(100*s/tot)}%)`}).join(' · ')+'</div>'; }
+async function mkRegLoad(){ const r=await (await fetch('/api/mock/registry')).json(); if(document.activeElement!==$('mk_reg'))$('mk_reg').value=JSON.stringify(r,null,1); }
+async function mkRegSave(){ let r; try{r=JSON.parse($('mk_reg').value||'{}')}catch(e){return flash('JSON 형식이 틀렸어요')} await api('/api/mock/registry',{registry:r}); mkRegLoad(); }
+async function waEdit(){ const c=await (await fetch('/api/config')).json(); const cur=JSON.stringify((c.work_area||{}).poly_cm||[]);
+  const t=prompt('작업판 꼭짓점 [[x,y],...] (cm, 로봇 베이스 기준, x=앞 y=왼쪽). 비우면 지움(→ 팔이 닿는 곳 모두)',cur); if(t===null)return;
+  let p=null; if(t.trim()){ try{p=JSON.parse(t)}catch(e){return flash('JSON 형식이 틀렸어요')} } api('/api/work_area/set',{poly_cm:p}); }
+async function loadCF(){ try{ const c=await (await fetch('/api/config')).json(); const by=c.center_h_frac_by||{};
+  $('cf_now').innerHTML=`기본 ${c.center_h_frac??0.5}`+(Object.keys(by).length?' · '+Object.entries(by).map(([k,v])=>`${k} ${v}`).join(', '):' · 물체별 실측 없음');}catch(e){} }
+async function loadZC(){ const r=await (await fetch('/api/zone_check')).json(); const L=(r.last&&r.last.rows)||[];
+  const NM={paper:zcOf('paper')[0]+'·종이',vinyl:zcOf('vinyl')[0]+'·비닐',plastic:zcOf('plastic')[0]+'·플라스틱'};
+  $('zc_rows').innerHTML=Object.keys(NM).map(k=>{const z=r.zones[k], p=L.find(q=>q.cat==k)||{}, m=p.measured||['',''];
+    return `<tr><td>${NM[k]}</td><td class="mono">${z?`(${z.x}, ${z.y})`:'<span class="sub">못 봄</span>'}</td>
+    <td><input id="zc_${k}_x" value="${m[0]}" style="width:60px"></td><td><input id="zc_${k}_y" value="${m[1]}" style="width:60px"></td>
+    <td class="mono">${p.err!=null?`${p.err}cm (x ${p.ex>0?'+':''}${p.ex}, y ${p.ey>0?'+':''}${p.ey})`:''}</td></tr>`}).join('');
+  if(r.last&&r.last.mean_err!=null)$('zc_msg').textContent=`${r.last.when}: 평균 ${r.last.mean_err}cm`; }
+async function zcRun(){ const m={}; for(const k of ['paper','vinyl','plastic']){const x=$(`zc_${k}_x`).value,y=$(`zc_${k}_y`).value; if(x!==''&&y!=='')m[k]=[+x,+y];}
+  const r=await api('/api/zone_check',{measured:m}); $('zc_msg').textContent=r.msg||''; loadZC(); }
+async function loadReview(){ const R=await (await fetch('/api/ov/review')).json(); const KN={material_diff:'재질 다름',uncertain_kept:'애매→살림',ov_only:'YOLOE만 찾음'};
+  $('rv_sum').textContent=`기록 ${R.n}장 · 표시 ${R.labeled}장 · `+Object.entries(R.kinds).map(([k,v])=>`${KN[k]||k} ${v}`).join(' · ');
+  $('rv_table').innerHTML=(R.table.length?'우리 모델 신뢰도 구간별 (우리/YOLOE/둘 다 아님): '+R.table.map(t=>`${t.bin}: ${t.ours}/${t.yoloe}/${t.none}`).join(' · '):'아직 표시한 사진이 없어요')
+    +(R.suggest_conf!=null&&R.suggest_conf!=R.conf?` → <b>conf ${R.conf} → ${R.suggest_conf} 추천</b> <button class="b" onclick="api('/api/config',{conf:${R.suggest_conf}}).then(loadReview)">적용</button>`:'')+` (지금 floor ${R.floor}, conf ${R.conf})`;
+  const KO={paper:'종이',vinyl:'비닐',plastic:'플라스틱'};
+  $('rv_list').innerHTML=R.rows.map(r=>`<div style="border:1px solid var(--line);border-radius:8px;padding:4px"><a href="/ov_review/${r.file}" target="_blank"><img src="/ov_review/${r.file}" style="width:100%"></a>
+    <div class="sub">${r.when} · ${KN[r.kind]||r.kind}<br>우리: ${r.ours?`${r.ours.name} ${r.ours.conf} (${KO[r.ours.material]||'?'})`:'-'}<br>YOLOE: ${r.yoloe.name} ${r.yoloe.conf} (${KO[r.yoloe.material]})</div>
+    ${['ours','yoloe','none'].map(l=>`<button class="b" style="padding:2px 6px;${r.label==l?'background:var(--acc);color:#fff':''}" onclick="api('/api/ov/review/label',{file:'${r.file}',label:'${l}'}).then(loadReview)">${{ours:'우리',yoloe:'YOLOE',none:'둘 다 아님'}[l]}</button>`).join('')}</div>`).join('')||'<span class="sub">기록 없음 (예비 인식기를 켜고 실행하면 쌓여요)</span>'; }
+function abSave(){ let A_,B_; try{A_=JSON.parse($('ab_A').value||'{}');B_=JSON.parse($('ab_B').value||'{}')}catch(e){return flash('A/B 설정 JSON 형식이 틀렸어요')}
+  api('/api/mock/ab',{A:A_,B:B_,name_A:$('ab_nA').value,name_B:$('ab_nB').value,on:$('ab_on').checked,next:$('ab_next').value}).then(loadMock); }
+function abRender(M){ const ab=M.ab||{}, S2=M.ab_summary||{}; const busy=x=>document.activeElement===$(x);
+  if(!busy('ab_A'))$('ab_A').value=JSON.stringify(ab.A||{}); if(!busy('ab_B'))$('ab_B').value=JSON.stringify(ab.B||{});
+  if(!busy('ab_nA'))$('ab_nA').value=(ab.names||{}).A||'A'; if(!busy('ab_nB'))$('ab_nB').value=(ab.names||{}).B||'B';
+  $('ab_on').checked=!!ab.on; if(!busy('ab_next'))$('ab_next').value=ab.next||'A';
+  $('ab_sum').textContent=ab.on?`켬 · 다음 판 ${ab.next} (${(ab.names||{})[ab.next]||ab.next})`:'꺼짐';
+  const by=S2.by||{}; const row=l=>!by[l]?'':(by[l].runs?`<tr><td><b>${l}</b> ${by[l].name}</td><td>${S2.full_n||6}개 완주 ${by[l].runs}판</td><td>평균 ${by[l].correct_avg}개</td><td>${by[l].rate}% (${by[l].ci[0]}~${by[l].ci[1]})</td><td>전부 성공 ${by[l].all_correct_runs}판</td><td>미시도 ${by[l].untried_avg}</td><td>재시도 ${by[l].retry_sec_avg}초</td><td class="sub">판독률 ${Math.round(100*(by[l].judged_rate??1))}% · 연습 ${by[l].practice_runs}판(비교에서 뺌)</td></tr>`
+    :`<tr><td><b>${l}</b> ${by[l].name}</td><td colspan=7 class="sub">${S2.full_n||6}개 완주판 없음 · 연습 ${by[l].practice_runs}판 (${by[l].practice_correct}/${by[l].practice_max}) — 비교에는 안 씀</td></tr>`);
+  $('ab_res').innerHTML=(by.A||by.B)?`<table>${row('A')}${row('B')}</table>같은 배치 짝 ${S2.pairs_n}쌍: A 승 ${S2.a_wins} · B 승 ${S2.b_wins} · 같음 ${S2.ties}`
+    +(S2.overlap===true?' — <b>구간이 겹쳐요: 아직 차이를 단정 못 함</b>':S2.overlap===false?' — <b style="color:var(--ok)">구간이 안 겹쳐요</b>':''):'아직 A/B 결과 없음'; }
+async function rehearsal(){ $('rh_sum').textContent='리허설 중… (몇 초)'; const r=await (await fetch('/api/rehearsal',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+  const IC={ok:'✅',warn:'⚠️',fail:'❌'};
+  $('rh_sum').innerHTML=`${r.when} · 백업 ${r.snap||'없음'} · ✅ ${r.count.ok} · ⚠️ ${r.count.warn} · ❌ ${r.count.fail}`+(r.online?' · <b style="color:var(--warn)">네트워크 연결됨 (끄고 한 번 더)</b>':' · 오프라인');
+  $('rh_list').innerHTML=r.items.map(i=>`<tr><td>${IC[i.status]}</td><td>${i.name}</td><td class="sub">${i.detail}</td><td class="sub">${i.status!='ok'&&i.fix?'→ '+i.fix:''}</td></tr>`).join(''); }
+async function loadMC(){ const r=await (await fetch('/api/material_custom')).json(); if(document.activeElement!==$('mc_rules'))$('mc_rules').value=JSON.stringify(r.custom||[]);
+  $('mc_note').innerHTML=(r.migrated&&r.migrated.length)?`<b style="color:var(--warn)">예전 material_rules 에서 옮겨 옴: ${r.migrated.map(m=>m[0]+'→'+m[1]).join(', ')}</b>`:''; }
+async function mcSave(){ let v; try{v=JSON.parse($('mc_rules').value||'[]')}catch(e){return flash('JSON 형식이 틀렸어요')} await api('/api/material_custom',{custom:v}); loadMC(); }
+async function tblChg(){ const r=await (await fetch('/api/table_changes')).json();
+  $('tbl_chg').textContent=!r.ref?'빈 테이블 사진이 없어요':(r.blobs.length?`인식 안 된 달라진 곳 ${r.blobs.length}곳: `+r.blobs.map(b=>b.x!=null?`(${b.x}, ${b.y})cm`:`(${b.u},${b.v})px`).join(' '):'달라진 곳 없음 ✅'); }
+let MR_ID=null, MR_SEL={};
+function mrPick(i,aid){ MR_SEL[i]=aid; mkReview(MR_ID); }
+async function mkReview(id){ if(id!==undefined)MR_ID=id; const r=await (await fetch('/api/mock/review'+(MR_ID?`?id=${encodeURIComponent(MR_ID)}`:''))).json(); const box=$('mr_box');
+  if(!r.ok){ box.innerHTML=`<div class="sub">${r.msg}</div>`; return; }
+  const R=r.result, KO={paper:`종이(${zcOf('paper')[0]})`,vinyl:`비닐(${zcOf('vinyl')[0]})`,plastic:`플라스틱(${zcOf('plastic')[0]})`}, ZC={paper:zcOf('paper')[1],vinyl:zcOf('vinyl')[1],plastic:zcOf('plastic')[1]};
+  const rows=R.rows.filter(x=>!$('mr_only').checked||x.status!='correct');
+  const img=(u,l)=>u?`<figure style="margin:0"><a href="${u}" target="_blank"><img src="${u}?t=${Date.now()}" style="width:100%;border-radius:4px"></a><figcaption class="sub">${l}</figcaption></figure>`:`<div class="sub" style="padding:20px 4px;text-align:center;border:1px dashed var(--line)">${l}<br>사진 없음</div>`;
+  for(const x of R.rows){ const s=MR_SEL[x.i]; const a=(x.attempts||[]).find(t=>t.aid==s); if(a){x.imgs=a.imgs; x.sel=a.aid;} }
+  const runSel=`<select onchange="MR_SEL={};mkReview(this.value)">${(r.runs||[]).map(u=>`<option value="${u.id}" ${u.id==r.id?'selected':''}>${u.when||''} ${u.id}${u.ab?' ['+u.ab+']':''} · ${u.correct}/${u.max}</option>`).join('')}</select>`;
+  const attBtns=x=>(x.attempts||[]).length>1?`<div class="row sub">시도: ${x.attempts.map((t,k)=>`<button class="b${t.aid==x.sel?' p':''}" onclick="mrPick(${x.i},${t.aid})">${k+1}번 ${t.t_start!=null?(+t.t_start).toFixed(1)+'초':''}${t.in_time?'':' ⏰마감 뒤'} · ${t.stage||''}</button>`).join(' ')}</div>`:'';
+  const um=(R.unmatched||[]).length?`<div class="sub" style="color:var(--warn)">⚠ 배치점에 못 붙인 시도 ${R.unmatched.length}개: `+R.unmatched.map(u=>`${u.obj} ${u.tid||''} (${u.x0!=null?(+u.x0).toFixed(1)+','+(+u.y0).toFixed(1):'?'}) — ${u.why}`).join(' / ')+' → 영상으로 어느 물체인지 확인'+`</div>`:'';
+  box.innerHTML=`<div class="row">판: ${runSel}</div><div class="sub">${r.id} · 확인 정답 <b>${R.correct}/${R.max}</b> · 미확인 ${R.unconfirmed} · 완주 ${R.complete} · 판독 ${R.judged||0}개</div>`+um+(rows.map(x=>`
+    <div style="border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0">${attBtns(x)}
+      <div class="row"><b>${x.i}: ${x.name}</b> <span class="sub">정답 ${KO[x.truth]||'?'} · 목표 ${KO[x.target]||'-'} · ${x.why}${x.judge?` · <b>판정: ${x.judge.result=='zone'?KO[x.judge.zone]:x.judge.result=='dropped'?'떨어뜨림':'빈손'}</b>`:''}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${img(x.imgs.pre,'집기 전 (위)')}${img(x.imgs.lift,'들어 올린 직후 (손목)')}${img(x.imgs.post,'놓은 뒤 (위, 노란 원 = 놓은 자리)')}</div>
+      <div class="row">판정: ${Object.keys(KO).map(z=>`<button class="b" style="border-color:${ZC[z]};color:${ZC[z]}" onclick="mkJudge('${r.id}',${x.i},'zone','${z}')">${KO[z]}에 있음</button>`).join('')}
+        <button class="b" onclick="mkJudge('${r.id}',${x.i},'dropped')">떨어뜨림</button> <button class="b" onclick="mkJudge('${r.id}',${x.i},'empty')">빈손</button>
+        <button class="b" onclick="mkJudge('${r.id}',${x.i},'clear')">판정 지우기</button></div></div>`).join('')||'<div class="sub">판독할 물체가 없어요 (전부 확인된 정답)</div>'); }
+async function mkJudge(id,i,result,zone){ await api('/api/mock/judge',{id,i,result,zone}); mkReview(id); loadMock(); }
+let lastAuto=false;
+function ikRender(){
+  if(S.auto.running!==lastAuto){lastAuto=S.auto.running; if(!lastAuto){loadStats();loadFails();loadVariants();}}
+  if(document.activeElement!==$('ic_on'))$('ic_on').checked=!!S.ik_correction;
+  $('ic_list').innerHTML=(S.ikcorr||[]).map((p,i)=>`<tr><td>${i}</td><td class="mono">${p.x}, ${p.y}</td><td class="mono">${p.ex>=0?'+':''}${p.ex}, ${p.ey>=0?'+':''}${p.ey}</td><td><button class="b" onclick="api('/api/ikcorr/delete',{index:${i}})">삭제</button></td></tr>`).join('')||'<tr><td colspan=4 class="sub">보정점 없음</td></tr>';
+  const wa=S.wrist_align||{}; if(document.activeElement!==$('wa_on'))$('wa_on').checked=!!wa.enabled;
+  $('wa_info').textContent=`목표 픽셀: (${(wa.target_px||[]).join(', ')}) · J: ${wa.J?JSON.stringify(wa.J):'측정 전'} · 반복 ${wa.iterations}회, 허용 ${wa.tol_px}px`;
+}
+function icAdd(){ for(const id of ['ic_tx','ic_ty','ic_mx','ic_my']) if($(id).value===''){flash('목표·실제 x,y 를 모두 입력하세요');return}
+  api('/api/ikcorr/add',{tx:+ic_tx.value,ty:+ic_ty.value,mx:+ic_mx.value,my:+ic_my.value}); ic_mx.value='';ic_my.value='';}
+
+// ---- 데이터 수집 탭
+let dcTick=0;
+function dcRender(){
+  const dc=S.detect_camera; if(document.activeElement!==$('dc_detcam'))$('dc_detcam').value=dc;
+  if(document.activeElement!==$('dc_conf')){$('dc_conf').value=S.conf;} $('dc_conf_v').textContent=(+$('dc_conf').value).toFixed(2);
+  $('dc_top_tag').textContent=dc=='top'?'(인식 중)':''; $('dc_wrist_tag').textContent=dc=='wrist'?'(인식 중)':'';
+  $('dc_det_info').textContent=`인식 ${S.detect_ms}ms · ${S.objects.length}개 검출`+(S.calib[dc].homography?'':' · 이 카메라는 좌표 보정 전이라 cm 좌표 없음');
+  const KO={paper:'종이',vinyl:'비닐',plastic:'플라스틱'};
+  $('dc_objs').innerHTML=S.objects.map((o,i)=>`<tr><td>${i}</td><td>${o.name}</td><td>${KO[o.category]||''}</td><td>${o.conf.toFixed(2)}</td><td class="mono">${o.x!=null?o.x+', '+o.y:'-'}</td></tr>`).join('')||'<tr><td colspan=5 class="sub">검출 없음</td></tr>';
+  $('dc_cmd').textContent=S.cmd.map(Math.round).join(', ');
+  const j=S.jointlog; $('jl_status').innerHTML=j.running?`<span class="recdot"></span> <b>기록 중</b> ${j.name} · ${j.n}프레임 · ${j.elapsed}s · ${(j.n/Math.max(j.elapsed,0.1)).toFixed(1)}fps · ✅ ${j.n_success} ❌ ${j.n_fail}`:'<span class="sub">대기</span>';
+  $('jl_period').textContent=+$('jl_hz').value?`(${(1000/(+$('jl_hz').value)).toFixed(0)}ms 간격)`:'(보통 20~30fps)';
+  $('jl_list').innerHTML=(S.jointlogs||[]).slice().reverse().map(l=>`<tr><td class="mono">${l.name}</td><td>${l.rows??''}</td><td>${l.fps??l.hz??''}</td><td>${l.seconds??''}</td><td>${l.success===true?'<span class="pill ok">성공</span>':l.success===false?'<span class="pill no">실패</span>':''}${(l.n_success||l.n_fail)?` <span class="sub">✅${l.n_success||0} ❌${l.n_fail||0}</span>`:''}</td><td><a class="b" href="/download/jointlog/${l.name}.zip">⬇</a></td></tr>`).join('');
+  if(dcTick++%4==0 && document.querySelector('.page.on')?.dataset.tab=='데이터 수집') loadCounts();
+}
+async function loadCounts(){const c=await (await fetch('/api/photo_counts')).json();
+  $('ph_counts').innerHTML=Object.entries(c).map(([k,v])=>`<tr><td>${k}</td><td>${v.top}</td><td>${v.wrist}</td></tr>`).join('')||'<tr><td colspan=3 class="sub">아직 없음</td></tr>';}
+async function savePhoto(){const cls=$('ph_custom').value.trim()||$('ph_cls').value; await api('/api/photo',{cls,cam:$('ph_cam').value}); loadCounts();}
+function dxStart(){ api('/api/dataset/export',{src:$('dx_src').value,cam:$('dx_cam').value,every:+$('dx_every').value,prelabel:$('dx_pre').checked,
+  conf:+$('dx_conf').value,dedupe_bits:+$('dx_dd').value,include_raw:$('dx_raw').checked}).then(dxPoll); }
+async function dxPoll(){ try{ const j=await (await fetch('/api/dataset/status')).json(); $('dx_msg').textContent=j.msg||''; $('dx_dl').style.display=j.ready?'':'none';
+  if(j.running)setTimeout(dxPoll,1500);}catch(e){} }
+setTimeout(dxPoll,2000);
+function jlStart(){const cams=[]; if($('jl_top').checked)cams.push('top'); if($('jl_wrist').checked)cams.push('wrist');
+  const f=$('jl_fmt').value;
+  api('/api/jointlog/start',{hz:+$('jl_hz').value,cams,read_actual:$('jl_read').checked,label:$('jl_label').value,undistort:$('jl_und').checked,
+    format:f=='jpg'?'jpg':'video',codec:f=='mp4'?'mp4v':'MJPG'});}
+document.addEventListener('keydown',e=>{ if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+  const t=document.querySelector('.page.on')?.dataset.tab;
+  if(t=='데이터 수집' && (e.key=='s'||e.key=='S'||e.key==' ')){e.preventDefault(); savePhoto();}
+  if(t=='데이터 수집' && (e.key=='o'||e.key=='O')){e.preventDefault(); api('/api/jointlog/mark',{event:'성공'});}
+  if(t=='데이터 수집' && (e.key=='p'||e.key=='P')){e.preventDefault(); api('/api/jointlog/mark',{event:'실패'});}
+  if(t=='ACT 시연'){ const k=e.key.toLowerCase();
+    if(k=='r'){e.preventDefault(); recStart();}
+    else if(e.key=='Enter'){e.preventDefault(); api('/api/record/stop',{success:true});}
+    else if(k=='f'){e.preventDefault(); api('/api/record/stop',{success:false});}
+    else if(k=='x'){e.preventDefault(); api('/api/record/discard');}
+    else if(/^[0-6]$/.test(e.key)){e.preventDefault(); api('/api/record/phase',{phase:PH[+e.key]});} }});
+const PH=['','접근','정렬','잡기','들어올리기','운반','내려놓기'];
+function actGoto(i,name){ const sel=$('rec_obj'); if([...sel.options].some(o=>o.value==name)){sel.value=name; recDest();}
+  api('/api/goto_object',{index:i}); }
+function recDest(){ const o=$('rec_obj').value; const c=(typeof CFG!=='undefined'&&CFG.classes||{})[o]; $('rec_dest').value=c?c.category:''; }  // 모르는 이름은 '자동' → 서버가 재질 규칙으로 판정
+function recStart(){ const f=$('rec_fmt').value; api('/api/record/start',{object:$('rec_obj').value,task:$('rec_task').value,dest:$('rec_dest').value,
+  hz:+$('rec_hz').value,save_top:$('rec_top').checked,auto_init:$('rec_ainit').checked,auto_return:$('rec_aret').checked,
+  format:f=='jpg'?'jpg':'video',codec:f=='mp4'?'mp4v':'MJPG'}).then(()=>setTimeout(loadMap,4000)); }
+function toggleMotor(){ api('/api/motor',{on:!S.motor.enabled}); }
+function toggleTorque(){ if(S.motor.torque){ if(!confirm('토크를 풀면 팔이 처질 수 있어요. 손으로 받쳤나요?'))return; api('/api/torque',{on:false}); } else api('/api/torque',{on:true}); }
+function hwRender(){
+  const m=S.motor; const mb=$('motor_btn'); mb.className='mbtn '+(m.enabled?'on':'off'); mb.textContent=m.enabled?'● 모터 활성':'모터 정지됨 (눌러서 활성화)';
+  $('torque_btn').textContent=m.torque?'토크 ON':'✋ 토크 해제 중'; $('torque_btn').classList.toggle('r',!m.torque);
+  if(document.activeElement!==$('in_src'))$('in_src').value=S.input;
+  if(S.slow_note&&S.slow_note!==window._slowNote){ if(window._slowNote!==undefined)flash('⚠ '+S.slow_note); window._slowNote=S.slow_note; }
+  if(document.activeElement!==$('jog_step'))$('jog_step').value=String(S.jog_step).replace(/\.0$/,'');
+  $('camst').innerHTML=Object.entries(S.cams_status||{}).map(([k,c])=>`<span class="camst ${c.ok&&!c.sim?'ok':'no'}" title="${c.source} ${c.error||''}${c.last_error?' · 지난 오류(복구됨): '+c.last_error:''}">${k=='wrist'?'손목':'위'} ${c.sim?'SIM':c.ok?c.fps+'fps':'끊김'}</span>`).join('');
+  const h=S.arm_health; S.cmd.forEach((v,i)=>{$('hc'+(i+1)).textContent=v.toFixed(1); const a=h.actual[i];
+    const el=$('ha'+(i+1)); el.textContent=a==null?'—':a; el.style.color=(a!=null&&Math.abs(a-v)>5)?'var(--bad)':'';});
+  const st=h.stats; $('h_stat').innerHTML=`<span class="pill ${st.ok?'ok':'no'}">${st.ok?'정상':'측정 불안정'}</span> 측정 ${st.reads}회 · 재시도 ${st.retries}회 · 실패 ${st.fails}회 · 차단된 이동 ${st.blocked}회${h.actual_age!=null?` · ${h.actual_age}s 전`:''}`;
+  $('h_raw').textContent=`RAW: ${JSON.stringify(h.raw.last)}\n소스: ${h.source}\n`+(h.raw.errors.join('\n')||'오류 없음');
+  const pj=S.pijoy; const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g);
+  $('pad_info').textContent=S.catching_up>0?`(실제 자세로 천천히 맞추는 중 ${S.catching_up}초 — 조이스틱 입력 무시)`:S.input=='pi'?(pj.connected?('(Pi 연결됨'+((pj.unarmed||[]).length?` · 축 ${pj.unarmed.join(',')} 가운데로 오기 전까지 무시`:'')+')'):'(Pi 조이스틱 없음)'):S.input=='browser'?(gp?'(연결됨)':'(버튼을 눌러 인식)'):'';
+  $('joy_raw').innerHTML=S.input=='pi'?`입력: Pi ${pj.name||''} ${pj.error?'· '+pj.error:''}<br>축: ${pj.axes.map(a=>a.toFixed(2)).join(' ')}<br>버튼: ${pj.buttons.join(', ')||'-'}`
+    :S.input=='browser'&&gp?`입력: 브라우저 ${gp.id.slice(0,40)}<br>축: ${gp.axes.map(a=>a.toFixed(2)).join(' ')}<br>버튼: ${gp.buttons.map((b,i)=>b.pressed?i:null).filter(x=>x!=null).join(', ')||'-'}`:`입력: ${S.input}`;
+  $('joy_raw').innerHTML+='<br>왼쪽 스틱 J1/J2 · L1/L2 J3 · R1/R2 J4 · B1/B3 J5 · B0/B2 J6';
+  const lb=$('sys_log'); const txt=(S.log||[]).slice().reverse().join('\n'); if(lb.dataset.t!==txt){lb.textContent=txt;lb.dataset.t=txt;}
+}
+function savePose(){ let n=$('pose_name').value; if(n=='__new'){const d=new Date(); n='pose_'+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');} api('/api/pose/save',{name:n}); }
+function autoStart(dry,single){ if(!dry&&!confirm('팔이 움직여요. 주변을 비웠나요?'))return; api('/api/auto/start',{dry_run:dry,single})}
+
+// ---- 게임패드 (브라우저 Gamepad API)
+let lastPad=0;
+function padLoop(){ requestAnimationFrame(padLoop); const now=performance.now(); if(now-lastPad<60)return; lastPad=now;
+  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g);
+  if(!gp||S.input!='browser'||!S.motor||!S.motor.enabled||!S.motor.torque)return;
+  const ax=i=>gp.axes[i]||0, bt=i=>gp.buttons[i]&&gp.buttons[i].pressed, s=1; const d=[0,0,0,0,0,0];
+  if(Math.abs(ax(0))>0.15)d[0]=-Math.sign(ax(0))*s; if(Math.abs(ax(1))>0.15)d[1]=Math.sign(ax(1))*s;
+  if(bt(4))d[2]=-s; else if(bt(6))d[2]=s; if(bt(5))d[3]=-s; else if(bt(7))d[3]=s;
+  if(bt(1)||ax(5)>0.5)d[4]=s; else if(bt(3)||ax(5)<-0.5)d[4]=-s;
+  if(bt(0)||ax(2)<-0.5)d[5]=s; else if(bt(2)||ax(2)>0.5)d[5]=-s;
+  if(d.some(v=>v))fetch('/api/jog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deltas:d,ms:150,unit:true})});
+}
+requestAnimationFrame(padLoop);
+
+// ---- 캘리브레이션
+let calUV=null;
+function calRefresh(){ $('cal_img').src=`/stream/${$('cal_cam').value}?overlay=0&undist=1`; }
+function calApi(url,extra){return api(url,{cam:$('cal_cam').value,...(extra||{})})}
+async function calClick(e){const img=e.target, r=img.getBoundingClientRect(); const nw=img.naturalWidth||640, nh=img.naturalHeight||480;
+  const sc=Math.min(r.width/nw, r.height/nh), ox=(r.width-nw*sc)/2, oy=(r.height-nh*sc)/2;
+  const u=(e.clientX-r.left-ox)/sc, v=(e.clientY-r.top-oy)/sc; calUV=[+u.toFixed(1),+v.toFixed(1)];
+  let t=`u ${calUV[0]}, v ${calUV[1]}`; const c=S.calib[$('cal_cam').value];
+  if(c&&c.homography){const j=await (await fetch(`/api/calib/px2table?cam=${$('cal_cam').value}&u=${u}&v=${v}`)).json(); if(j.ok)t+=` → 테이블 (${j.xy[0].toFixed(1)}, ${j.xy[1].toFixed(1)}) cm`;}
+  $('cal_click').textContent=t;}
+function addPoint(){ if(!calUV){flash('먼저 화면을 클릭하세요');return}
+  if($('cal_x').value===''||$('cal_y').value===''){flash('x, y 를 입력하세요');return}
+  calApi('/api/calib/point',{u:calUV[0],v:calUV[1],x:+$('cal_x').value,y:+$('cal_y').value}); $('cal_x').value='';$('cal_y').value='';}
+function calRender(){ const c=(S.calib||{})[$('cal_cam').value]; if(!c)return;
+  $('cal_intr').innerHTML=`왜곡 보정: ${c.intrinsics?`<span class="pill ok">완료</span> ${c.model}, 오차 ${(c.rms||0).toFixed(2)}px`:'<span class="pill no">안 됨</span>'} · 이번에 모은 체커보드 ${c.board_frames}장`;
+  $('cal_h').innerHTML=(c.homography?`<span class="pill ok">완료</span> 평균 ${c.h_err.mean_cm.toFixed(2)}cm, 최대 ${c.h_err.max_cm.toFixed(2)}cm`:'<span class="pill no">안 됨</span> (4개 이상 필요, 6개 이상 권장)')
+    +(S.cam_h?` · 카메라 높이 <b>${S.cam_h.cm}cm</b> ${S.cam_h.src=='calib'?'(렌즈 보정+기준점으로 계산)':'(설정값 — 렌즈 보정과 기준점이 있으면 자동 계산)'}`:'')
+    +(c.cam_pose?` · 계산된 카메라 위치 (${c.cam_pose[0]}, ${c.cam_pose[1]}) 높이 <b>${c.cam_pose[2]}cm</b> <span class="sub">(설정 camera_height_cm 와 2cm 넘게 다르면 자로 재서 맞추기)</span>`:'');
+  const errs=(c.h_err&&c.h_err.per_point)||[];
+  $('cal_pts').innerHTML=c.points.map((p,i)=>`<tr><td>${i}</td><td class="mono">${p[0]}, ${p[1]}</td><td class="mono">${p[2]}, ${p[3]}</td><td>${errs[i]!=null?errs[i]+'cm':''}</td>
+    <td><button class="b" onclick="calApi('/api/calib/point_delete',{index:${i}})">삭제</button></td></tr>`).join('');}
+
+// ---- 역기구학
+async function plcStart(){ const j=await api('/api/placecal/start',{name:$('plc_obj').value,passes:+$('plc_pass').value}); flash(j.msg); setTimeout(plcPoll,800); }
+async function plcPoll(){ const j=await (await fetch('/api/placecal')).json();
+  $('plc_state').innerHTML=(j.running?'<span class="pill w">실행 중</span> ':'')+(j.phase||'')+(j.total?` · ${j.done}/${j.total}`:'')+(j.table&&j.table.length?` · 보정표 놓고 보기 점 ${j.table.length}개`:'');
+  const S=j.samples||[]; $('plc_tab').innerHTML=S.length?('<thead><tr><th>차수</th><th>목표</th><th>실제</th><th>차이 (cm)</th></tr></thead><tbody>'+S.map(s=>`<tr><td>${s.pass}</td><td>(${s.tx}, ${s.ty})</td><td>(${s.mx}, ${s.my})</td><td><b style="color:${s.err>1?'var(--bad)':s.err>0.5?'inherit':'var(--ok)'}">${s.err}</b> (${s.rx>0?'+':''}${s.rx}, ${s.ry>0?'+':''}${s.ry})</td></tr>`).join('')+'</tbody>'):'';
+  $('plc_log').textContent=(j.log||[]).join('\n'); if(j.running)setTimeout(plcPoll,1500); }
+async function kinForm(){CFG=await (await fetch('/api/config')).json(); const k=CFG.kin;
+  $('kin_form').innerHTML=['d1','a2','a3','a4'].map(n=>`<div class="row"><span style="width:30px">${n}</span><input type="number" step="0.1" id="k_${n}" value="${k[n]}"> cm</div>`).join('')+
+  `<div class="row">sign (1~4번) <input id="k_sign" value="${k.sign.slice(0,4).join(',')}" style="width:110px"> offset <input id="k_off" value="${k.offset.slice(0,4).join(',')}" style="width:110px"></div>
+   <div class="row">손목 회전 sign <input type="number" id="k_wsign" value="${k.wrist_rot_sign}"> offset <input type="number" id="k_woff" value="${k.wrist_rot_offset}"></div>`;}
+async function saveKin(){const k=CFG.kin; ['d1','a2','a3','a4'].forEach(n=>k[n]=+$('k_'+n).value);
+  const sg=$('k_sign').value.split(',').map(Number), of=$('k_off').value.split(',').map(Number);
+  k.sign=[...sg,...k.sign.slice(4)]; k.offset=[...of,...k.offset.slice(4)]; k.wrist_rot_sign=+$('k_wsign').value; k.wrist_rot_offset=+$('k_woff').value;
+  await api('/api/config',{kin:k});}
+async function ikTest(move){ if(move&&!confirm('팔이 움직여요. 계속할까요?'))return;
+  const j=await api('/api/ik',{x:+$('ik_x').value,y:+$('ik_y').value,z:+$('ik_z').value,pitch:$('ik_p').value,move,correct:$('ik_corr').checked});
+  if(move&&j.ok){$('ic_tx').value=$('ik_x').value;$('ic_ty').value=$('ik_y').value;}
+  $('ik_out').textContent=j.ok?`서보 1~4: ${j.servos.join(', ')}\npitch: ${j.pitch}°\nFK 검산: x ${j.fk_check[0]}, y ${j.fk_check[1]}, z ${j.fk_check[2]}, pitch ${j.fk_check[3]}`:j.msg;}
+
+async function readUrdf(){const j=await (await fetch('/api/kin/urdf')).json(); if(!j.ok){$('urdf_out').textContent=j.msg;return}
+  $('urdf_out').innerHTML=j.files.map(f=>`<div class="mono" style="margin-top:6px">${f.file}</div>`+(f.error?`<div>${f.error}</div>`:
+   `<table><tr><th>관절</th><th>부모→자식</th><th>xyz (cm)</th><th>거리</th></tr>${f.joints.map(x=>`<tr><td>${x.name}</td><td>${x.parent}→${x.child}</td><td class="mono">${x.xyz_cm.join(', ')}</td><td>${x.len_cm}</td></tr>`).join('')}</table>`)).join('')+
+   '<div style="margin-top:6px">대응: (바닥~1번 관절 높이 + 1→2번 높이) ≈ d1, 2→3번 거리 ≈ a2, 3→4번 ≈ a3, 4번→그리퍼 끝 ≈ a4. 그리퍼 끝은 URDF에 없을 수 있어 자로 확인하세요.</div>';}
+
+// ---- ACT 업로드
+async function uploadAct(e){e.preventDefault(); const fd=new FormData($('act_form')); const r=await fetch('/api/act/upload',{method:'POST',body:fd}); const j=await r.json(); flash(j.msg); return false;}
+
+// ---- 설정
+async function loadCfg(){CFG=await (await fetch('/api/config')).json(); $('cfg_txt').value=JSON.stringify(CFG,null,2);}
+async function saveCfg(){let j; try{j=JSON.parse($('cfg_txt').value)}catch(e){flash('JSON 형식 오류: '+e.message);return} await api('/api/config',j);}
+// ---- 실시간 관절 바
+const JN=['J1 베이스','J2 어깨','J3 팔꿈치','J4 손목','J5 손목 회전','J6 그리퍼'];
+async function jointLoop(){ const vis=document.querySelector('.page.on .jbar');
+  if(vis){ try{ const J=await (await fetch('/api/joints')).json();
+    const html=J.cmd.map((v,i)=>{const a=J.actual[i]; const bad=a!=null&&Math.abs(a-v)>5;
+      return `<div class="j"><div class="n">${JN[i]}</div><div class="v">${v.toFixed(1)}°</div><div class="a ${bad?'bad':''}">실측 ${a==null?'—':a+'°'}</div></div>`}).join('')+
+      `<div class="tipbox">${J.enabled?'<span style="color:#7d7">● 모터 활성</span>':'<span style="color:#f99">모터 정지</span>'}${J.torque?'':' · ✋ 토크 해제'}${J.auto?' · 자동 실행 중':''}<br>
+       끝점 ${J.tip?`x ${J.tip[0]}, y ${J.tip[1]}, z ${J.tip[2]} cm`:'-'}<br><span style="color:#888">실측 ${J.age??'-'}s 전</span></div>`;
+    vis.innerHTML=html; }catch(e){} }
+  setTimeout(jointLoop,250); }
+jointLoop();
+// ---- 집는 위치 학습
+let GL=null;
+async function loadGrasp(){ GL=await (await fetch('/api/grasp')).json(); const c=GL.cfg||{};
+  for(const [id,k] of [['gl_on','enabled'],['gl_test','learn_from_test'],['gl_auto','learn_from_auto']]) if(document.activeElement!==$(id))$(id).checked=c[k]!==false;
+  if(document.activeElement!==$('gl_min'))$('gl_min').value=c.min_samples??3;
+  const t=GL.teach; $('gl_teach').textContent=t&&t.name?`${t.name} (${t.x0}, ${t.y0})`:'없음 — 물체 표에서 [위로]';
+  const sm=GL.summary; const names=[...new Set([...GL.classes,...Object.keys(sm)])];
+  const f=v=>(v>=0?'+':'')+(+v).toFixed(1);
+  $('gl_tbl').innerHTML=names.map(n=>{const s=sm[n]||{n:0,n_fail:0,along:0,perp:0,std:[0,0],rule:[0,0],active:false};
+    return `<tr><td>${n}</td><td>${s.n} / ${s.n_fail}</td><td class="mono">${s.n?f(s.along)+', '+f(s.perp):'-'}</td><td class="mono sub">${s.n>1?'±'+s.std[0]+', ±'+s.std[1]:''}</td>
+    <td style="white-space:nowrap"><input type="number" step="0.5" style="width:56px" id="gr_a_${n}" value="${s.rule[0]}"><input type="number" step="0.5" style="width:56px" id="gr_p_${n}" value="${s.rule[1]}"><button class="b" onclick="api('/api/grasp/rule',{cls:'${n}',along:+$('gr_a_${n}').value,perp:+$('gr_p_${n}').value}).then(loadGrasp)">저장</button></td>
+    <td>${s.active?'<span class="pill ok">적용</span>':`<span class="pill">${s.n}/${c.min_samples??3}</span>`}</td>
+    <td>${s.n+s.n_fail?`<button class="b" onclick="if(confirm('${n} 샘플을 모두 지울까요?'))api('/api/grasp/delete',{cls:'${n}',all:true}).then(loadGrasp)">초기화</button>`:''}</td></tr>`}).join('');
+  const rows=[]; for(const n of Object.keys(sm)){ (sm[n].samples||[]).forEach((x,i,arr)=>rows.push({n,x,i:i-arr.length})); }
+  rows.sort((a,b)=>a.x.when<b.x.when?1:-1);
+  $('gl_smp').innerHTML=rows.slice(0,30).map(r=>`<tr><td>${r.n}</td><td class="sub">${r.x.when}</td><td>${{teach:'시연',test:'시험',auto:'자동'}[r.x.source]||r.x.source}</td><td class="mono">${f(r.x.along)}</td><td class="mono">${f(r.x.perp)}</td><td>${r.x.ok?'✅':'❌'}</td>
+    <td><button class="b" onclick="api('/api/grasp/delete',{cls:'${r.n}',index:${r.i}}).then(loadGrasp)">삭제</button></td></tr>`).join('')||'<tr><td colspan=7 class="sub">아직 없음</td></tr>';}
+function glSet(){ api('/api/grasp/settings',{enabled:$('gl_on').checked,learn_from_test:$('gl_test').checked,learn_from_auto:$('gl_auto').checked,min_samples:+$('gl_min').value}); }
+let glTick=0; setInterval(()=>{ if(document.querySelector('.page.on')?.dataset.tab=='실시간·자동' && !document.activeElement?.id?.startsWith('gr_')) loadGrasp(); },3000);
+function mkNew(){ const src=$('mk_src').value, nm=$('mk_names').value.trim();
+  if(src=='pick'&&!nm){flash('직접 고르기: 옆의 [+ 물체 고르기] 목록에서 물체를 누르세요');return;}
+  const use=nm&&(src=='pick'||src=='classes');           // 고른 물체가 있으면 그 물체들로
+  if((src=='small'||(use&&nm.split(',').length<=3))&&S.exam_set!='small') flash('참고: 3개 판이면 시험 운영 카드의 세트를 small 로 맞추세요 (재질별 개수 규칙)');
+  api('/api/mock/new',{n:+$('mk_n').value,source:use?'classes':src,names:use?nm:undefined,seed:$('mk_seed').value}).then(loadMock); }
+// ---- 타이핑 없이 클릭으로: 숫자 칸 옆 −/+ (누르고 있으면 계속), 이름 목록은 눌러서 고르기
+const STEP_HINT={cal_x:0.5,cal_y:0.5,ic_tx:0.5,ic_ty:0.5,ic_mx:0.5,ic_my:0.5,cf_x:0.5,cf_y:0.5,ik_x:0.5,ik_y:0.5,ik_z:0.5,ac_dz:0.1};
+function stepOf(el){ if(STEP_HINT[el.id])return STEP_HINT[el.id]; const st=parseFloat(el.step); if(st>0)return st; return /\./.test(el.value)?0.1:1; }
+function bump(el,dir){ const st=stepOf(el); let v=parseFloat(el.value); if(isNaN(v))v=parseFloat(el.min)||0; v=Math.round((v+dir*st)/st)*st;
+  if(el.min!==''&&!isNaN(parseFloat(el.min)))v=Math.max(parseFloat(el.min),v); if(el.max!==''&&!isNaN(parseFloat(el.max)))v=Math.min(parseFloat(el.max),v);
+  el.value=+v.toFixed(3); el.dispatchEvent(new Event('input',{bubbles:true})); }
+function stepBtn(el,dir){ const b=document.createElement('button'); b.type='button'; b.className='stp'; b.textContent=dir<0?'−':'+'; let t1=null,t2=null,moved=false;
+  const stop=()=>{clearTimeout(t1);clearInterval(t2); if(moved){el.dispatchEvent(new Event('change',{bubbles:true}));} moved=false;};
+  b.addEventListener('pointerdown',e=>{e.preventDefault(); bump(el,dir); moved=true; t1=setTimeout(()=>{t2=setInterval(()=>bump(el,dir),90)},400);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop)); return b; }
+function enhance(root){ (root||document).querySelectorAll('input').forEach(el=>{
+  if(el.dataset.enh||el.type=='hidden'||el.type=='checkbox'||el.type=='range'||el.type=='file'||el.type=='radio')return;
+  const numeric=el.type=='number'||(el.value!==''&&!isNaN(+el.value)&&!/,/.test(el.value));
+  if(!numeric)return; el.dataset.enh=1; el.after(stepBtn(el,1)); el.after(stepBtn(el,-1)); }); }
+new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.nodeType==1&&!(n.classList&&n.classList.contains('stp'))) enhance(n); }).observe(document.body,{childList:true,subtree:true});
+function chipPicker(id,optsFn,opts={}){ const inp=$(id), ui=$(id+'_ui'); const get=()=>inp.value?inp.value.split(',').map(v=>v.trim()).filter(Boolean):[];
+  const draw=()=>{ const cur=get(); const all=optsFn(); const left=opts.dup?all:all.filter(v=>!cur.includes(v));
+    ui.innerHTML=cur.map((v,i)=>`<span class="pill">${v}<a href="#" data-i="${i}">×</a></span>`).join('')+`<select><option value="">+ ${opts.label||'추가'}</option>${left.map(v=>`<option>${v}</option>`).join('')}</select>`+(cur.length?' <button type="button" class="b">비우기</button>':'');
+    ui.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault(); const c=get(); c.splice(+a.dataset.i,1); inp.value=c.join(', '); draw();});
+    ui.querySelector('select').onchange=e=>{ if(e.target.value){const c=get(); c.push(e.target.value); inp.value=c.join(', '); draw();} };
+    const bb=ui.querySelector('button'); if(bb)bb.onclick=()=>{inp.value='';draw();}; };
+  inp.redraw=draw; draw(); }
+const CLASS_NAMES=()=>Object.values(S.model_names||{}).filter(n=>!/zone|gripper/.test(n));
+chipPicker('mk_names',()=>{const n=CLASS_NAMES(); return n.length?n:['carton','paper_ball','snack_wrapper','vinyl_bag','yakult','yogurt_cup'];},{dup:true,label:'물체 고르기'});
+chipPicker('mt_names',()=>['paper bag','paper cup','paper box','milk carton','crumpled paper','newspaper','plastic bottle','plastic cup','yogurt bottle','plastic container','snack bag','plastic bag','vinyl wrap','bubble wrap'],{label:'이름 고르기'});
+chipPicker('ac_h',()=>['2','3','4','5','6','8','10','12','14'],{label:'높이(cm)'});
+$('ik_p').innerHTML='<option>auto</option>'+Array.from({length:25},(_,i)=>-90+i*5).map(v=>`<option>${v}</option>`).join('');
+setTimeout(()=>{ if($('sn_name')&&!$('sn_name').value){const d=new Date(); $('sn_name').value='스냅샷 '+(d.getMonth()+1)+'-'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
+  if($('jl_label')&&!$('jl_label').value)$('jl_label').value='demo'; enhance(); setInterval(()=>{ if($('mk_names_ui')&&!$('mk_names').value&&$('mk_names_ui').querySelectorAll('option').length<=1)$('mk_names').redraw(); },3000); },800);
+// 긴 사용법 목록은 접어 둠 (카드가 짧아져 한눈에) — 누르면 펼침
+document.querySelectorAll('ol.help').forEach(ol=>{ if(ol.closest('details'))return; const d=document.createElement('details'); d.className='howto';
+  const sm=document.createElement('summary'); sm.textContent='방법 보기'; ol.before(d); d.append(sm,ol); });
+// ---- 시험 운영 · 규칙
+let PO=[], PO_EDIT=false;
+const PO_OPTS={plastic:'플라스틱(재질)',vinyl:'비닐(재질)',paper:'종이(재질)'};
+function poRender(){ const h=PO.map((v,i)=>`<span class="pill">${i+1}. ${PO_OPTS[v]||v} <a href="#" onclick="PO.splice(${i},1);poSave();return false">×</a></span>`).join('')||'<span class="sub">(비어 있음 = 점수 순)</span>';
+  if($('po_list').dataset.k!=h){$('po_list').innerHTML=h;$('po_list').dataset.k=h;}
+  const names=Object.values(S.model_names||{}).filter(n=>!/zone|gripper/.test(n)); const opts='<option value="">+ 추가</option>'+[...Object.keys(PO_OPTS),...names].filter(v=>!PO.includes(v)).map(v=>`<option value="${v}">${PO_OPTS[v]||v}</option>`).join('');
+  if($('po_add').dataset.k!=opts){$('po_add').innerHTML=opts;$('po_add').dataset.k=opts;} }
+$('po_add').onchange=function(){ if(this.value){PO.push(this.value);poSave();} this.value=''; };
+async function poSave(){ PO_EDIT=true; await api('/api/pick_order',{enabled:$('po_en').checked,order:PO}); PO_EDIT=false; poRender(); }
+async function rulesSet(path,value){ const j=await api('/api/rules/set',{path,value}); if(j.rules)drawRules(j); }
+async function rulesPreset(name){ if(name=='exam'&&!confirm('시험 권장값을 적용할까요? (지금 값은 보관돼서 [되돌리기] 가능)'))return; const j=await api('/api/rules/preset',{name}); if(j.rules)drawRules(j); }
+async function loadRules(){ drawRules(await (await fetch('/api/rules')).json()); loadGT(); loadCL(); loadDims(); loadZC(); }
+let ZC_EN=true;
+async function zcSet(b){ const j=await api('/api/zcorr/set',b); flash(j.msg); loadZC(); }
+async function zcProbe(){ const x=parseFloat($('zc_x').value), y=parseFloat($('zc_y').value); if(isNaN(x)||isNaN(y)){flash('x, y 를 넣어 주세요');return;}
+  flash('내려가는 중…'); const j=await api('/api/zcorr/probe',{x,y,mode:$('zc_mode').value}); flash(j.msg); loadZC(); }
+async function zcAdd(){ const m=parseFloat($('zc_m').value); if(isNaN(m)){flash('잰 높이를 넣어 주세요');return;} const j=await api('/api/zcorr/add',{measured:m}); flash(j.msg); $('zc_m').value=''; loadZC(); }
+async function loadZC(){ const j=await (await fetch('/api/zcorr')).json(); ZC_EN=j.enabled;
+  $('zc_tg').textContent=j.enabled?'켜짐':'꺼짐'; $('zc_tg').className='b '+(j.enabled?'g':'');
+  const done=new Set(j.points.map(p=>p.x+','+p.y));
+  $('zc_sug').innerHTML='추천 자리: '+j.suggest.map(p=>`<button class="b${done.has(p[0]+','+p[1])?' g':''}" onclick="$('zc_x').value=${p[0]};$('zc_y').value=${p[1]}">(${p[0]}, ${p[1]})</button>`).join(' ');
+  $('zc_state').textContent=j.probe?`지금 (${j.probe.x}, ${j.probe.y}) 에 내려가 있음 — 손끝 목표 ${j.probe.target}cm`:'';
+  $('zc_tab').innerHTML=j.points.length?('<thead><tr><th>종류</th><th>x</th><th>y</th><th>목표</th><th>잰 높이</th><th>보정</th><th>기울기</th><th>잰 때</th><th></th></tr></thead><tbody>'
+    +j.points.map((p,i)=>`<tr><td>${(p.mode||'yakult')=='general'?'공통':'선 야쿠르트'}</td><td>${p.x}</td><td>${p.y}</td><td>${p.target}</td><td>${p.measured}</td><td><b>${p.dz>0?p.dz+'cm 낮춤':(-p.dz)+'cm 올림'}</b></td><td>${p.pitch??'자동'}</td><td class="sub">${p.when||''}</td><td><button class="b" onclick="api('/api/zcorr/del',{i:${i}}).then(loadZC)">삭제</button></td></tr>`).join('')+'</tbody>'):'<tr><td class="sub">아직 잰 자리가 없어요</td></tr>'; }
+let DM_EN=false;
+async function dimsMode(b){ const j=await api('/api/dims/mode',b); flash(j.msg); loadDims(); }
+async function loadDims(){ const j=await (await fetch('/api/dims')).json(); DM_EN=j.enabled;
+  $('dm_tg').textContent=j.enabled?'켜짐':'꺼짐'; $('dm_tg').className='b '+(j.enabled?'g':''); $('dm_task').value=j.task;
+  $('dm_state').innerHTML=j.active?'<span class="pill ok">적용 중 — 잰 값으로 집어요</span>':(j.enabled?'<span class="pill w">task2 라 적용 안 함 (기본 설정으로)</span>':'<span class="pill">꺼짐 — 기본 설정으로 집어요 (잰 값은 저장만)</span>');
+  $('dm_list').innerHTML=j.objects.map(o=>`<div style="border-top:1px solid var(--line);padding:6px 0"><b>${o.name}</b> <span class="sub">${o.when?'잰 값 저장 '+o.when:'아직 기본값'}${o.note?' · '+o.note:''}</span>${o.when?` <button class="b" onclick="api('/api/dims/clear',{name:'${o.name}'}).then(loadDims)">잰 값 지우기</button>`:''}
+    <div class="row">${o.fields.map(f=>`<label>${f.label} <input type="number" step="0.1" min="${f.min}" max="${f.max}" style="width:70px" data-n="${o.name}" data-k="${f.key}" value="${f.value??''}">cm${f.measured?' ✔':''}</label>`).join(' ')}
+      <button class="b p" onclick="saveDims('${o.name}')">저장</button></div>
+    <table><thead><tr><th>자세</th><th>높이</th><th>쥐는 폭</th><th>집는 높이 (내려가는 깊이)</th><th></th></tr></thead><tbody>${o.poses.map(p=>`<tr><td>${p[0]}</td><td>${p[1]??'-'}</td><td>${p[2]??'-'}</td><td><b>${p[3]??'-'}</b></td><td class="sub">${p[4]||''}</td></tr>`).join('')}</tbody></table></div>`).join('');
+  const f=v=>v==null?'—':(v<0.05?`<span style="color:var(--bad)">${v}</span>`:v);
+  $('dm_carton').innerHTML='<tr><th>거리</th><th>앞뒤로 닫힘: 똑바로</th><th>꼬집기</th><th>좌우로 닫힘: 똑바로</th><th>꼬집기</th></tr>'+
+    j.carton.map(r=>`<tr><td>${r.r}cm</td><td>${f(r.radial.flat)}</td><td>${f(r.radial.pinch)}</td><td>${f(r.tangent.flat)}</td><td>${f(r.tangent.pinch)}</td></tr>`).join(''); }
+async function saveDims(n){ const v={}; document.querySelectorAll(`#dm_list input[data-n="${n}"]`).forEach(i=>v[i.dataset.k]=i.value);
+  const j=await api('/api/dims/set',{name:n,values:v}); flash(j.msg); if(j.ok)loadDims(); }
+async function loadGT(){ drawGT(await (await fetch('/api/grip_tune')).json()); }
+async function gtSet(key,field,v){ const j=await api('/api/grip_tune/set',{key,field,value:v===''?null:v}); if(j.rows)drawGT(j); }
+function drawGT(j){
+  const inp=(r,f)=>`<input type="number" step="1" value="${r[f]??''}" placeholder="${r.default?r.default[f]:'기본'}" style="width:62px"
+     onkeydown="if(event.key=='Enter')gtSet('${r.key}','${f}',this.value)" onchange="gtSet('${r.key}','${f}',this.value)">`;
+  $('gt_tab').innerHTML='<tr><th style="text-align:left">대상</th><th>닫는 각도</th><th>조이기 (°)</th><th style="text-align:left">지금 쓰는 값</th></tr>'+
+   j.rows.map(r=>`<tr><td style="padding-left:${r.level*16}px">${r.level==2?'└ ':''}<b>${r.label}</b></td><td>${inp(r,'close')}</td><td>${inp(r,'squeeze')}</td>
+     <td class="sub">${r.effective?`${r.effective.close}° (손가락 틈 ${r.gap_cm}cm) · 조이기 ${r.effective.squeeze}°`+((r.effective.from||[]).some(x=>x)?` · 조절값: ${(r.effective.from||[]).filter(x=>x).join(', ')}`:' · 기본값'):'아래 모든 물체에 적용 (물체·자세 값이 있으면 그게 우선)'}</td></tr>`).join(''); }
+let CLP=null, CLT=null;
+async function loadCL(){ const q=CLP?`?x=${CLP[0]}&y=${CLP[1]}`:''; try{ drawCL(await (await fetch('/api/corr_live'+q)).json()); }catch(e){} }
+async function clSet(b){ const j=await api('/api/corr_live/set',b); if(j.msg)$('cl_msg').textContent=j.msg; if(j.points)drawCL(j); }
+function drawCL(j){
+  $('cl_on').checked=j.on;
+  $('cl_sum').textContent=`보정점 ${j.n}개`+(j.n?` · 평균 ${j.mean_mm}mm · 최대 ${j.max_mm}mm`:' (격자 측정을 아직 안 함)')+` · 매 집기 마커로 바로잡기 ${j.marker_servo?'켬':'끔'}`;
+  if(document.activeElement!==$('cl_bx')&&document.activeElement!==$('cl_by')){ $('cl_bx').value=j.bias_mm[0]; $('cl_by').value=j.bias_mm[1]; }
+  if(document.activeElement!==$('cl_ma')&&document.activeElement!==$('cl_mb')){ $('cl_ma').value=j.mount_mm[0]; $('cl_mb').value=j.mount_mm[1]; }
+  const cv=$('cl_map'), g=cv.getContext('2d'), W=cv.width, H=cv.height, S=9, X=y=>W/2-y*S, Y=x=>H-14-x*S;
+  g.clearRect(0,0,W,H); g.fillStyle='#f3f5f7'; g.fillRect(0,0,W,H); g.strokeStyle='#dde2e7';
+  for(let v=-25;v<=25;v+=5){g.beginPath();g.moveTo(X(v),0);g.lineTo(X(v),H);g.stroke();}
+  for(let v=0;v<=35;v+=5){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();}
+  g.fillStyle='#37474f'; g.beginPath(); g.arc(X(0),Y(0),12,0,7); g.fill();
+  const arrow=(x0,y0,x1,y1,c)=>{g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+    const a=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-7*Math.cos(a-.4),y1-7*Math.sin(a-.4));g.lineTo(x1-7*Math.cos(a+.4),y1-7*Math.sin(a+.4));g.fill();};
+  (j.points||[]).forEach(p=>{ g.fillStyle='#1565c0'; g.beginPath(); g.arc(X(p.y),Y(p.x),3,0,7); g.fill(); arrow(X(p.y),Y(p.x),X(p.y+p.ey*5),Y(p.x+p.ex*5),'#e65100'); });
+  if(j.last){ const t=j.last.target; g.strokeStyle='#2e7d32'; g.lineWidth=2; g.beginPath(); g.arc(X(t[1]),Y(t[0]),7,0,7); g.stroke(); }
+  if(j.probe){ const p=j.probe; g.strokeStyle='#6a1b9a'; g.lineWidth=2; g.beginPath(); g.arc(X(p.y),Y(p.x),6,0,7); g.stroke();
+    $('cl_probe').innerHTML=`누른 자리 (${p.x.toFixed(1)}, ${p.y.toFixed(1)}) → 실제로 보내는 위치 (${p.sent[0]}, ${p.sent[1]}) = 앞 ${p.shift_mm[0]>0?'+':''}${p.shift_mm[0]} · 왼 ${p.shift_mm[1]>0?'+':''}${p.shift_mm[1]}mm 옮김`+(j.on?'':' (보정표 꺼짐)'); }
+  const L=j.last; $('cl_last').innerHTML=L?`<b>마지막 집기 (${L.t}, ${L.obj})</b><br><span class="sub">목표 (${L.target[0]}, ${L.target[1]})<br>
+    보정표 ${L.table_on?`앞 ${L.table_mm[0]} · 왼 ${L.table_mm[1]}mm`:'꺼짐'} (전체 이동 ${L.bias_mm[0]} · ${L.bias_mm[1]} 포함)<br>
+    마커로 바로잡기 ${L.marker?(L.marker.found?`앞 ${L.marker.mm[0]} · 왼 ${L.marker.mm[1]}mm 더 옮김`:'마커 못 봄'):'이번 집기는 안 함 (종이팩만)'}<br>
+    마커 어긋남 앞 ${L.mount_mm[0]} · 왼 ${L.mount_mm[1]}mm 빼고 계산 · 보낸 위치 (${L.sent[0]}, ${L.sent[1]})</span>`:'<span class="sub">아직 집기 기록 없음 — 집으면 여기 바로 나와요</span>'; }
+$('cl_map').addEventListener('click',e=>{ const r=e.target.getBoundingClientRect(), W=e.target.width, H=e.target.height;
+  const px=(e.clientX-r.left)*W/r.width, py=(e.clientY-r.top)*H/r.height; CLP=[+((H-14-py)/9).toFixed(1), +((W/2-px)/9).toFixed(1)]; loadCL(); });
+setInterval(()=>{ if(TABS[curTab]=='규칙')loadCL(); },2000);
+function ruFind(){ const q=($('ru_find').value||'').trim().toLowerCase(); document.querySelectorAll('#ru_list tr').forEach(tr=>tr.classList.toggle('ru_hide',!!q&&!tr.textContent.toLowerCase().includes(q)&&!(tr.title||'').toLowerCase().includes(q)));
+  document.querySelectorAll('#ru_list > .card').forEach(cd=>{ const hit=!!cd.querySelector('tr:not(.ru_hide)'); cd.style.display=(q&&!hit)?'none':''; if(cd.tagName=='DETAILS'){ if(q&&hit)cd.open=true; else if(!q)cd.open=RU_OPEN.has(cd.dataset.cat); } }); }
+const RU_OPEN=new Set();
+function drawRules(j){
+  const cats={}; (j.rules||[]).forEach(r=>{(cats[r.cat]=cats[r.cat]||[]).push(r)});
+  const diff=(j.rules||[]).filter(r=>!r.is_exam).length;
+  $('ru_sum').innerHTML=(j.exam_mode?'<span class="pill ok">시험 모드</span> ':'<span class="pill w">연습 설정</span> ')+`권장값과 다른 규칙 ${diff}개`+(j.backup?' · 되돌릴 값 있음':'');
+  const ctl=r=>{ const id='ru_'+r.path.replace(/\./g,'_'); const v=r.value;
+    if(r.kind=='bool') return `<input type="checkbox" id="${id}" ${v?'checked':''} onchange="rulesSet('${r.path}',this.checked)">`;
+    if(r.kind=='num') return `<input type="number" step="any" id="${id}" value="${v??''}" style="width:70px" onkeydown="if(event.key=='Enter')rulesSet('${r.path}',+this.value)" onchange="rulesSet('${r.path}',+this.value)">`;
+    const opts=r.kind.slice(7).split(','); return `<select id="${id}" onchange="rulesSet('${r.path}',this.value)">${opts.map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')}</select>`; };
+  // 12-08: 분류별로 접어 둠 (펼친 분류는 기억) — 한 화면에 수십 줄이 쏟아지지 않게
+  $('ru_list').innerHTML=Object.entries(cats).map(([c,rs])=>{ const nd=rs.filter(r=>!r.is_exam).length; return `<details class="card" data-cat="${c}" ${RU_OPEN.has(c)?'open':''} ontoggle="this.open?RU_OPEN.add('${c}'):RU_OPEN.delete('${c}')"><summary style="cursor:pointer"><b style="font-size:15px">${c}</b> <span class="sub">${rs.length}개${nd?` · <b style="color:var(--warn)">★ 권장과 다름 ${nd}</b>`:''}</span></summary><table style="margin-top:6px"><tbody>${rs.map(r=>`<tr title="${r.path}"><td style="width:24px">${r.is_exam?'':'<b style="color:var(--warn)">★</b>'}</td>
+    <td><b>${r.label}</b><div class="sub">${r.why}${r.exam!=null?` · 시험 권장 <code>${r.exam}</code>`:''}</div></td><td style="white-space:nowrap">${ctl(r)}</td></tr>`).join('')}</tbody></table></details>`; }).join(''); if($('ru_find')&&$('ru_find').value)ruFind(); }
+tab(0); loadStats(); loadFails(); loadVariants(); loadMap(); loadMock(); mkRegLoad(); loadSnaps(); loadZC(); loadCF(); setTimeout(loadAC,800); setTimeout(loadOV,900); setTimeout(loadMC,950); loadQA(0); loadActSt(); setTimeout(loadVerify,1000); loadGrasp(); fetch('/api/config').then(r=>r.json()).then(j=>{CFG=j;});
+</script>
+</body>
+</html>
