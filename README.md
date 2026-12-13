@@ -55,8 +55,4 @@ python -m unittest discover -s tests -v
 | [05 · 시각 재검증과 복구](05_visual_failure_recovery/) | 시도 단위 판정, 실제 실패 기록, 오판 가능성 |
 | [06 · 실물 로봇 시스템](06_real_robot_system/) | 대시보드, 작업별 인식, 제어 정책 선택과 실행 경로 |
 
-### 연구 범위
-
-시뮬레이션에서 모방학습을 다룬 [OMY MuJoCo 프로젝트](https://github.com/chanho238/omy-mujoco-imitation-learning)와 함께 보면, 예측 오차가 작아도 실물 로봇에서 물체의 이동을 별도로 확인해야 하는 이유를 살펴볼 수 있다. 두 프로젝트는 로봇과 과제가 달라 성능 수치를 직접 비교하지 않는다.
-
 [자료 출처와 재현 범위](records/) · [코드 변경 및 이용 범위](NOTICE.md)
