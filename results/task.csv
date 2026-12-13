@@ -1,0 +1,3 @@
+task,n,motion,rejected,missing,source_empty,target_seen,success,pct,wilson95
+task1,276,260,88,9,158,5,163,59.06,"[53.17, 64.7]"
+task2,6,6,2,0,4,0,4,66.67,"[30.0, 90.32]"

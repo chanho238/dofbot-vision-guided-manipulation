@@ -1,0 +1,1123 @@
+{
+  "flow": {
+    "raw": 664,
+    "simulated": 21,
+    "stopped": 43,
+    "development": 600,
+    "december": 383,
+    "auto": 313,
+    "point": 31,
+    "evaluated": 282
+  },
+  "development_by_day": {
+    "2026-11-18": {
+      "n": 2,
+      "motion": 0
+    },
+    "2026-11-23": {
+      "n": 46,
+      "motion": 6
+    },
+    "2026-11-25": {
+      "n": 85,
+      "motion": 12
+    },
+    "2026-11-30": {
+      "n": 84,
+      "motion": 36
+    },
+    "2026-12-07": {
+      "n": 143,
+      "motion": 130
+    },
+    "2026-12-09": {
+      "n": 147,
+      "motion": 144
+    },
+    "2026-12-11": {
+      "n": 93,
+      "motion": 91
+    }
+  },
+  "total": {
+    "n": 282,
+    "motion": 266,
+    "rejected": 90,
+    "missing": 9,
+    "source_empty": 162,
+    "target_seen": 5,
+    "success": 167,
+    "pct": 59.22,
+    "wilson95": [
+      53.4,
+      64.79
+    ]
+  },
+  "verdicts": {
+    "remained": 60,
+    "source_empty": 162,
+    "motion_failure": 16,
+    "pushed": 28,
+    "missing": 9,
+    "target_seen": 5,
+    "suspected_empty": 2
+  },
+  "object": {
+    "black_bag": {
+      "n": 1,
+      "motion": 1,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 1,
+      "target_seen": 0,
+      "success": 1,
+      "pct": 100.0,
+      "wilson95": [
+        20.65,
+        100.0
+      ]
+    },
+    "carton": {
+      "n": 48,
+      "motion": 46,
+      "rejected": 24,
+      "missing": 0,
+      "source_empty": 22,
+      "target_seen": 0,
+      "success": 22,
+      "pct": 45.83,
+      "wilson95": [
+        32.58,
+        59.71
+      ]
+    },
+    "paper_ball": {
+      "n": 50,
+      "motion": 50,
+      "rejected": 17,
+      "missing": 1,
+      "source_empty": 32,
+      "target_seen": 0,
+      "success": 32,
+      "pct": 64.0,
+      "wilson95": [
+        50.14,
+        75.86
+      ]
+    },
+    "snack_wrapper": {
+      "n": 36,
+      "motion": 35,
+      "rejected": 12,
+      "missing": 0,
+      "source_empty": 22,
+      "target_seen": 1,
+      "success": 23,
+      "pct": 63.89,
+      "wilson95": [
+        47.58,
+        77.52
+      ]
+    },
+    "vinyl_bag": {
+      "n": 48,
+      "motion": 48,
+      "rejected": 7,
+      "missing": 1,
+      "source_empty": 36,
+      "target_seen": 4,
+      "success": 40,
+      "pct": 83.33,
+      "wilson95": [
+        70.42,
+        91.3
+      ]
+    },
+    "yakult": {
+      "n": 64,
+      "motion": 51,
+      "rejected": 22,
+      "missing": 6,
+      "source_empty": 23,
+      "target_seen": 0,
+      "success": 23,
+      "pct": 35.94,
+      "wilson95": [
+        25.29,
+        48.18
+      ]
+    },
+    "yogurt_cup": {
+      "n": 35,
+      "motion": 35,
+      "rejected": 8,
+      "missing": 1,
+      "source_empty": 26,
+      "target_seen": 0,
+      "success": 26,
+      "pct": 74.29,
+      "wilson95": [
+        57.93,
+        85.84
+      ]
+    }
+  },
+  "task": {
+    "task1": {
+      "n": 276,
+      "motion": 260,
+      "rejected": 88,
+      "missing": 9,
+      "source_empty": 158,
+      "target_seen": 5,
+      "success": 163,
+      "pct": 59.06,
+      "wilson95": [
+        53.17,
+        64.7
+      ]
+    },
+    "task2": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 4,
+      "target_seen": 0,
+      "success": 4,
+      "pct": 66.67,
+      "wilson95": [
+        30.0,
+        90.32
+      ]
+    }
+  },
+  "cell": {
+    "0": {
+      "n": 3,
+      "motion": 2,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 66.67,
+      "wilson95": [
+        20.77,
+        93.85
+      ]
+    },
+    "1": {
+      "n": 15,
+      "motion": 15,
+      "rejected": 7,
+      "missing": 1,
+      "source_empty": 7,
+      "target_seen": 0,
+      "success": 7,
+      "pct": 46.67,
+      "wilson95": [
+        24.81,
+        69.88
+      ]
+    },
+    "2": {
+      "n": 9,
+      "motion": 9,
+      "rejected": 5,
+      "missing": 0,
+      "source_empty": 4,
+      "target_seen": 0,
+      "success": 4,
+      "pct": 44.44,
+      "wilson95": [
+        18.88,
+        73.33
+      ]
+    },
+    "3": {
+      "n": 25,
+      "motion": 25,
+      "rejected": 6,
+      "missing": 2,
+      "source_empty": 16,
+      "target_seen": 1,
+      "success": 17,
+      "pct": 68.0,
+      "wilson95": [
+        48.41,
+        82.79
+      ]
+    },
+    "4": {
+      "n": 36,
+      "motion": 35,
+      "rejected": 19,
+      "missing": 1,
+      "source_empty": 14,
+      "target_seen": 1,
+      "success": 15,
+      "pct": 41.67,
+      "wilson95": [
+        27.14,
+        57.8
+      ]
+    },
+    "5": {
+      "n": 44,
+      "motion": 40,
+      "rejected": 16,
+      "missing": 1,
+      "source_empty": 23,
+      "target_seen": 0,
+      "success": 23,
+      "pct": 52.27,
+      "wilson95": [
+        37.94,
+        66.25
+      ]
+    },
+    "6": {
+      "n": 36,
+      "motion": 33,
+      "rejected": 11,
+      "missing": 0,
+      "source_empty": 20,
+      "target_seen": 2,
+      "success": 22,
+      "pct": 61.11,
+      "wilson95": [
+        44.86,
+        75.22
+      ]
+    },
+    "7": {
+      "n": 54,
+      "motion": 51,
+      "rejected": 12,
+      "missing": 1,
+      "source_empty": 38,
+      "target_seen": 0,
+      "success": 38,
+      "pct": 70.37,
+      "wilson95": [
+        57.17,
+        80.86
+      ]
+    },
+    "8": {
+      "n": 60,
+      "motion": 56,
+      "rejected": 14,
+      "missing": 3,
+      "source_empty": 38,
+      "target_seen": 1,
+      "success": 39,
+      "pct": 65.0,
+      "wilson95": [
+        52.36,
+        75.83
+      ]
+    }
+  },
+  "run": {
+    "R001": {
+      "n": 5,
+      "motion": 5,
+      "rejected": 3,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 40.0,
+      "wilson95": [
+        11.76,
+        76.93
+      ]
+    },
+    "R002": {
+      "n": 5,
+      "motion": 4,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 60.0,
+      "wilson95": [
+        23.07,
+        88.24
+      ]
+    },
+    "R003": {
+      "n": 5,
+      "motion": 5,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 60.0,
+      "wilson95": [
+        23.07,
+        88.24
+      ]
+    },
+    "R004": {
+      "n": 4,
+      "motion": 4,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 75.0,
+      "wilson95": [
+        30.06,
+        95.44
+      ]
+    },
+    "R005": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    },
+    "R006": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 4,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 33.33,
+      "wilson95": [
+        9.68,
+        70.0
+      ]
+    },
+    "R007": {
+      "n": 4,
+      "motion": 4,
+      "rejected": 3,
+      "missing": 0,
+      "source_empty": 1,
+      "target_seen": 0,
+      "success": 1,
+      "pct": 25.0,
+      "wilson95": [
+        4.56,
+        69.94
+      ]
+    },
+    "R008": {
+      "n": 5,
+      "motion": 5,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 60.0,
+      "wilson95": [
+        23.07,
+        88.24
+      ]
+    },
+    "R009": {
+      "n": 11,
+      "motion": 8,
+      "rejected": 5,
+      "missing": 1,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 18.18,
+      "wilson95": [
+        5.14,
+        47.7
+      ]
+    },
+    "R010": {
+      "n": 2,
+      "motion": 1,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 1,
+      "target_seen": 0,
+      "success": 1,
+      "pct": 50.0,
+      "wilson95": [
+        9.45,
+        90.55
+      ]
+    },
+    "R011": {
+      "n": 2,
+      "motion": 2,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 100.0,
+      "wilson95": [
+        34.24,
+        100.0
+      ]
+    },
+    "R012": {
+      "n": 7,
+      "motion": 5,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 42.86,
+      "wilson95": [
+        15.82,
+        74.95
+      ]
+    },
+    "R013": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    },
+    "R014": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    },
+    "R015": {
+      "n": 5,
+      "motion": 5,
+      "rejected": 0,
+      "missing": 1,
+      "source_empty": 4,
+      "target_seen": 0,
+      "success": 4,
+      "pct": 80.0,
+      "wilson95": [
+        37.55,
+        96.38
+      ]
+    },
+    "R016": {
+      "n": 12,
+      "motion": 11,
+      "rejected": 5,
+      "missing": 1,
+      "source_empty": 4,
+      "target_seen": 1,
+      "success": 5,
+      "pct": 41.67,
+      "wilson95": [
+        19.33,
+        68.05
+      ]
+    },
+    "R017": {
+      "n": 8,
+      "motion": 7,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 75.0,
+      "wilson95": [
+        40.93,
+        92.85
+      ]
+    },
+    "R018": {
+      "n": 7,
+      "motion": 7,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 5,
+      "target_seen": 1,
+      "success": 6,
+      "pct": 85.71,
+      "wilson95": [
+        48.69,
+        97.43
+      ]
+    },
+    "R019": {
+      "n": 2,
+      "motion": 2,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 100.0,
+      "wilson95": [
+        34.24,
+        100.0
+      ]
+    },
+    "R020": {
+      "n": 2,
+      "motion": 2,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 100.0,
+      "wilson95": [
+        34.24,
+        100.0
+      ]
+    },
+    "R021": {
+      "n": 4,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 75.0,
+      "wilson95": [
+        30.06,
+        95.44
+      ]
+    },
+    "R022": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 1,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 66.67,
+      "wilson95": [
+        20.77,
+        93.85
+      ]
+    },
+    "R023": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    },
+    "R024": {
+      "n": 1,
+      "motion": 1,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 0,
+      "target_seen": 0,
+      "success": 0,
+      "pct": 0.0,
+      "wilson95": [
+        0.0,
+        79.35
+      ]
+    },
+    "R025": {
+      "n": 7,
+      "motion": 6,
+      "rejected": 4,
+      "missing": 1,
+      "source_empty": 1,
+      "target_seen": 0,
+      "success": 1,
+      "pct": 14.29,
+      "wilson95": [
+        2.57,
+        51.31
+      ]
+    },
+    "R026": {
+      "n": 4,
+      "motion": 4,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 0,
+      "success": 2,
+      "pct": 50.0,
+      "wilson95": [
+        15.0,
+        85.0
+      ]
+    },
+    "R028": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 3,
+      "target_seen": 0,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    },
+    "R029": {
+      "n": 11,
+      "motion": 11,
+      "rejected": 5,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 54.55,
+      "wilson95": [
+        28.01,
+        78.73
+      ]
+    },
+    "R030": {
+      "n": 3,
+      "motion": 2,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 0,
+      "target_seen": 0,
+      "success": 0,
+      "pct": 0.0,
+      "wilson95": [
+        0.0,
+        56.15
+      ]
+    },
+    "R031": {
+      "n": 9,
+      "motion": 9,
+      "rejected": 3,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 66.67,
+      "wilson95": [
+        35.42,
+        87.94
+      ]
+    },
+    "R032": {
+      "n": 13,
+      "motion": 12,
+      "rejected": 5,
+      "missing": 1,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 46.15,
+      "wilson95": [
+        23.21,
+        70.86
+      ]
+    },
+    "R033": {
+      "n": 8,
+      "motion": 8,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 75.0,
+      "wilson95": [
+        40.93,
+        92.85
+      ]
+    },
+    "R034": {
+      "n": 11,
+      "motion": 11,
+      "rejected": 4,
+      "missing": 0,
+      "source_empty": 7,
+      "target_seen": 0,
+      "success": 7,
+      "pct": 63.64,
+      "wilson95": [
+        35.38,
+        84.83
+      ]
+    },
+    "R035": {
+      "n": 12,
+      "motion": 11,
+      "rejected": 5,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 50.0,
+      "wilson95": [
+        25.38,
+        74.62
+      ]
+    },
+    "R036": {
+      "n": 9,
+      "motion": 9,
+      "rejected": 4,
+      "missing": 0,
+      "source_empty": 5,
+      "target_seen": 0,
+      "success": 5,
+      "pct": 55.56,
+      "wilson95": [
+        26.67,
+        81.12
+      ]
+    },
+    "R037": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 100.0,
+      "wilson95": [
+        60.97,
+        100.0
+      ]
+    },
+    "R038": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 5,
+      "target_seen": 0,
+      "success": 5,
+      "pct": 83.33,
+      "wilson95": [
+        43.65,
+        96.99
+      ]
+    },
+    "R039": {
+      "n": 13,
+      "motion": 12,
+      "rejected": 6,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 46.15,
+      "wilson95": [
+        23.21,
+        70.86
+      ]
+    },
+    "R040": {
+      "n": 11,
+      "motion": 10,
+      "rejected": 3,
+      "missing": 2,
+      "source_empty": 4,
+      "target_seen": 1,
+      "success": 5,
+      "pct": 45.45,
+      "wilson95": [
+        21.27,
+        71.99
+      ]
+    },
+    "R041": {
+      "n": 13,
+      "motion": 13,
+      "rejected": 8,
+      "missing": 1,
+      "source_empty": 4,
+      "target_seen": 0,
+      "success": 4,
+      "pct": 30.77,
+      "wilson95": [
+        12.68,
+        57.63
+      ]
+    },
+    "R042": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 5,
+      "target_seen": 0,
+      "success": 5,
+      "pct": 83.33,
+      "wilson95": [
+        43.65,
+        96.99
+      ]
+    },
+    "R043": {
+      "n": 7,
+      "motion": 7,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 6,
+      "target_seen": 0,
+      "success": 6,
+      "pct": 85.71,
+      "wilson95": [
+        48.69,
+        97.43
+      ]
+    },
+    "R044": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 2,
+      "missing": 0,
+      "source_empty": 4,
+      "target_seen": 0,
+      "success": 4,
+      "pct": 66.67,
+      "wilson95": [
+        30.0,
+        90.32
+      ]
+    },
+    "R045": {
+      "n": 6,
+      "motion": 6,
+      "rejected": 1,
+      "missing": 0,
+      "source_empty": 5,
+      "target_seen": 0,
+      "success": 5,
+      "pct": 83.33,
+      "wilson95": [
+        43.65,
+        96.99
+      ]
+    },
+    "R046": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 1,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    },
+    "R047": {
+      "n": 3,
+      "motion": 3,
+      "rejected": 0,
+      "missing": 0,
+      "source_empty": 2,
+      "target_seen": 1,
+      "success": 3,
+      "pct": 100.0,
+      "wilson95": [
+        43.85,
+        100.0
+      ]
+    }
+  },
+  "timing": {
+    "summaries": 59,
+    "percent": {
+      "관측": 36.42,
+      "운반": 24.03,
+      "집기": 23.83,
+      "접근": 6.43,
+      "확인": 6.01,
+      "정렬": 2.62,
+      "기타": 0.66
+    }
+  },
+  "llm": {
+    "replies": 13,
+    "objects": 28,
+    "below_threshold": 4,
+    "mean_seconds": 10.176
+  },
+  "calibration": {
+    "n": 12,
+    "mean_cm": 0.3173,
+    "max_cm": 0.8368,
+    "reprojection_rms_px": 0.5868345581710007,
+    "offset_n": 11,
+    "mean_offset_cm": 0.8253
+  },
+  "act_lite": {
+    "epochs": 27,
+    "best": 9,
+    "mae_deg": 6.64,
+    "hold_deg": 2.871
+  },
+  "command_ranges_deg": {
+    "1": [
+      0.0,
+      26.0,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ],
+    "10": [
+      0.0,
+      24.0,
+      0.0,
+      0.0,
+      0.0,
+      152.0
+    ],
+    "11": [
+      0.0,
+      33.99999999999999,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ],
+    "12": [
+      0.0,
+      32.0,
+      0.0,
+      0.0,
+      0.0,
+      136.0
+    ],
+    "13": [
+      0.0,
+      30.0,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ],
+    "14": [
+      0.0,
+      32.0,
+      0.0,
+      0.0,
+      0.0,
+      128.0
+    ],
+    "15": [
+      0.0,
+      32.0,
+      0.0,
+      0.0,
+      0.0,
+      140.0
+    ],
+    "2": [
+      0.0,
+      30.0,
+      0.0,
+      0.0,
+      0.0,
+      124.0
+    ],
+    "3": [
+      0.0,
+      25.999999999999993,
+      0.0,
+      0.0,
+      0.0,
+      124.0
+    ],
+    "4": [
+      0.0,
+      26.0,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ],
+    "5": [
+      0.0,
+      26.000000000000007,
+      0.0,
+      0.0,
+      0.0,
+      140.0
+    ],
+    "6": [
+      0.0,
+      32.0,
+      0.0,
+      0.0,
+      0.0,
+      140.0
+    ],
+    "7": [
+      0.0,
+      30.0,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ],
+    "8": [
+      0.0,
+      30.0,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ],
+    "9": [
+      0.0,
+      26.0,
+      0.0,
+      0.0,
+      0.0,
+      144.0
+    ]
+  }
+}

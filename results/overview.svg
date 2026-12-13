@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 436" width="1000" height="436" role="img">
+<title>What remains after visual verification?</title>
+<rect width="100%" height="100%" fill="#f7fafb"/>
+<g font-family="Arial, sans-serif">
+<text x="36" y="46" text-anchor="start" font-size="26" fill="#122e43" font-weight="700">What remains after visual verification?</text>
+<text x="36" y="76" text-anchor="start" font-size="16" fill="#496279" font-weight="400">December 2026   /   282 autonomous sorting attempts   /   system labels</text>
+<rect x="36.00" y="100.00" width="549.56" height="38" fill="#00786c"/>
+<text x="50" y="126" text-anchor="start" font-size="18" fill="white" font-weight="700">Accepted   167</text>
+<rect x="585.56" y="100.00" width="296.17" height="38" fill="#bf531a"/>
+<text x="599.5602836879433" y="126" text-anchor="start" font-size="18" fill="white" font-weight="700">Reclassified   90</text>
+<rect x="881.73" y="100.00" width="29.62" height="38" fill="#c7d2df"/>
+<rect x="911.35" y="100.00" width="52.65" height="38" fill="#122e43"/>
+<text x="36" y="164" text-anchor="start" font-size="17" fill="#122e43" font-weight="700">Motion completed: 266/282 (94.3%)</text>
+<text x="964" y="164" text-anchor="end" font-size="16" fill="#496279" font-weight="400">No verdict: 9    /    Motion failure: 16</text>
+<text x="36" y="215" text-anchor="start" font-size="20" fill="#122e43" font-weight="700">System acceptance by logged object</text>
+<text x="616" y="215" text-anchor="start" font-size="18" fill="#122e43" font-weight="700">Workspace   /   accepted per attempt</text>
+<text x="36" y="250" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Black bag</text>
+<rect x="163.00" y="239.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="239.00" width="260.00" height="10" fill="#00786c"/>
+<text x="440" y="250" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">1/1   (100.0%)</text>
+<text x="36" y="274" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Vinyl bag</text>
+<rect x="163.00" y="263.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="263.00" width="216.66" height="10" fill="#00786c"/>
+<text x="440" y="274" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">40/48   (83.3%)</text>
+<text x="36" y="298" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Yogurt cup</text>
+<rect x="163.00" y="287.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="287.00" width="193.15" height="10" fill="#00786c"/>
+<text x="440" y="298" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">26/35   (74.3%)</text>
+<text x="36" y="322" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Paper ball</text>
+<rect x="163.00" y="311.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="311.00" width="166.40" height="10" fill="#00786c"/>
+<text x="440" y="322" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">32/50   (64.0%)</text>
+<text x="36" y="346" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Snack wrapper</text>
+<rect x="163.00" y="335.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="335.00" width="166.11" height="10" fill="#00786c"/>
+<text x="440" y="346" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">23/36   (63.9%)</text>
+<text x="36" y="370" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Carton</text>
+<rect x="163.00" y="359.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="359.00" width="119.16" height="10" fill="#00786c"/>
+<text x="440" y="370" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">22/48   (45.8%)</text>
+<text x="36" y="394" text-anchor="start" font-size="15" fill="#496279" font-weight="400">Drink bottle</text>
+<rect x="163.00" y="383.00" width="260.00" height="10" fill="#dbe5ec"/>
+<rect x="163.00" y="383.00" width="93.44" height="10" fill="#00786c"/>
+<text x="440" y="394" text-anchor="start" font-size="15" fill="#122e43" font-weight="400">23/64   (35.9%)</text>
+<text x="718" y="253" text-anchor="middle" font-size="15" fill="#496279" font-weight="400">Left</text>
+<text x="816" y="253" text-anchor="middle" font-size="15" fill="#496279" font-weight="400">Center</text>
+<text x="914" y="253" text-anchor="middle" font-size="15" fill="#496279" font-weight="400">Right</text>
+<text x="656" y="372" text-anchor="end" font-size="15" fill="#496279" font-weight="400">Near</text>
+<rect x="671.00" y="349.00" width="94.00" height="37" fill="#d4e2ec"/>
+<text x="718" y="373" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">2/3</text>
+<rect x="769.00" y="349.00" width="94.00" height="37" fill="#f7dfc8"/>
+<text x="816" y="373" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">7/15</text>
+<rect x="867.00" y="349.00" width="94.00" height="37" fill="#d4e2ec"/>
+<text x="914" y="373" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">4/9</text>
+<text x="656" y="330" text-anchor="end" font-size="15" fill="#496279" font-weight="400">Mid</text>
+<rect x="671.00" y="307.00" width="94.00" height="37" fill="#b7e3db"/>
+<text x="718" y="331" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">17/25</text>
+<rect x="769.00" y="307.00" width="94.00" height="37" fill="#f7dfc8"/>
+<text x="816" y="331" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">15/36</text>
+<rect x="867.00" y="307.00" width="94.00" height="37" fill="#f7dfc8"/>
+<text x="914" y="331" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">23/44</text>
+<text x="656" y="288" text-anchor="end" font-size="15" fill="#496279" font-weight="400">Far</text>
+<rect x="671.00" y="265.00" width="94.00" height="37" fill="#b7e3db"/>
+<text x="718" y="289" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">22/36</text>
+<rect x="769.00" y="265.00" width="94.00" height="37" fill="#b7e3db"/>
+<text x="816" y="289" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">38/54</text>
+<rect x="867.00" y="265.00" width="94.00" height="37" fill="#b7e3db"/>
+<text x="914" y="289" text-anchor="middle" font-size="17" fill="#122e43" font-weight="700">39/60</text>
+<text x="964" y="415" text-anchor="end" font-size="14" fill="#496279" font-weight="400">Small samples in gray (n &lt; 10)</text>
+</g></svg>

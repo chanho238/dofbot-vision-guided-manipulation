@@ -1,0 +1,12 @@
+[
+  {
+    "name": "best_seg.pt",
+    "sha256": "98102eb77dc116257b5465edf189eb3bb02cfd4b283c4422fa4bfab0b5614234",
+    "bytes": 1874366
+  },
+  {
+    "name": "act_seg.onnx",
+    "sha256": "48d31834f553706f15baf10a9efd083b1da5a88f0d714702c17b43278d960860",
+    "bytes": 1873385
+  }
+]
