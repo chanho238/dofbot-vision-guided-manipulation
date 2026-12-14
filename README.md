@@ -4,7 +4,7 @@ DOFBOT은 상단 카메라 한 대로 재활용품의 자세를 추정해 종이
 
 ![상단 카메라와 재활용품 6종을 배치한 작업대, 종이팩을 집어 목표 구역으로 옮기는 실제 영상](docs/figures/field-demo.svg)
 
-*왼쪽은 실험 환경, 오른쪽은 종이팩을 집어 옮기는 연속 15초 구간입니다. 영상은 3배속으로 재생됩니다.*
+*왼쪽은 실험 환경, 오른쪽은 종이팩을 집어 옮기는 연속 15초 구간입니다.*
 
 [시스템 구성도](docs/figures/system.svg) · [로봇 제어 코드](src/dofbot_dashboard/app.py#L3971) · [실기 평가 결과](docs/field-results.md) · [개발 기록](records/)
 
