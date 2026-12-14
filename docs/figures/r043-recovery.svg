@@ -1,50 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="350" viewBox="0 0 1240 350" role="img" aria-labelledby="ttl dsc">
-<title id="ttl">R043 자동 시험에서 종이팩을 다시 잡기까지</title>
-<desc id="dsc">세 번째 시도에서 종이팩 모서리를 잡았지만 팩이 남았다. 야쿠르트, 과자봉지, 종이공을 먼저 처리한 뒤 일곱 번째 시도에서 양옆을 잡았다. 카메라가 원래 위치가 빈 것을 확인했다.</desc>
-<rect width="1240" height="350" fill="#f1f5f9" rx="14"/>
-<g font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" font-weight="bold" fill="#1b3044">
-<text x="34" y="49" font-size="23" fill="#435b71">R043  /  집기 순서</text>
-<path d="M452 79V53Q452 38 468 38H1108Q1124 38 1124 53V72" stroke="#1d6e69" stroke-width="3" fill="none"/>
-<path d="M1114 63 1124 80 1134 63" fill="#1d6e69"/>
-<rect x="617" y="14" width="342" height="48" fill="#f1f5f9"/>
-<text x="788" y="47" text-anchor="middle" fill="#175e59" font-size="25">다른 물체 처리 후 재시도</text>
-<path d="M104 152H1136" stroke="#90a6ba" stroke-width="3"/>
-<g transform="translate(116 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-29-19h58L20 24h-40Z" fill="#c5def9"/><rect x="-33" y="-26" width="66" height="9" rx="3" fill="#fff"/><path d="M-22-5h44M-21 10h42"/></g>
-<text y="61" font-size="23">요거트 컵</text>
-</g>
-<g transform="translate(284 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-17-10V-25Q-17-39-5-28L0-17 9-29Q20-36 19-21L16-10 30 16 24 26-6 29-30 21-26 4Z" fill="#ccece3"/><path d="M-17-10 3-8 16-10M-9-7-15 9M9-8 14 13"/></g>
-<text y="61" font-size="23">비닐봉지</text>
-</g>
-<g transform="translate(452 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff3e8" stroke="#c55214" stroke-width="3"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><g transform="rotate(-18)"><rect x="-28" y="-18" width="56" height="36" rx="3" fill="#ffdfab"/><path d="M-19-18V18M19-18V18M-10-6H10M-10 3H5"/></g></g>
-<text y="61" font-size="23">종이팩</text>
-</g>
-<g transform="translate(620 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-13-24Q-23-17-16-7L-13 0-20 19Q-22 28-12 28H12Q22 28 20 19L13 0 16-7Q23-17 13-24Z" fill="#e2e7f6"/><rect x="-16" y="-30" width="32" height="8" rx="2" fill="#a0bfe6"/><path d="M-13 0H13M-16 9H16"/></g>
-<text y="61" font-size="23">야쿠르트</text>
-</g>
-<g transform="translate(788 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-24-28H24L21-17 28 8 24 24 26 30H-26L-24 21-28 0-20-17Z" fill="#ccece3"/><path d="M-21-20H21M-23 22H23"/><ellipse rx="14" ry="9" fill="#f5fbff" transform="rotate(-25)"/></g>
-<text y="61" font-size="23">과자봉지</text>
-</g>
-<g transform="translate(956 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#fff" stroke="#d3e0eb" stroke-width="2"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><path d="M-29-9-17-24 5-26 24-14 29 4 18 23-5 27-26 17Z" fill="#f8e8cf"/><path d="M-29-9-11-6 1 8 18 23M5-26-3-16 8-5 24-14M-5 27-9 14 1 8 9-4"/></g>
-<text y="61" font-size="23">종이공</text>
-</g>
-<g transform="translate(1124 152)" text-anchor="middle">
-<rect x="-71" y="-62" width="142" height="146" rx="14" fill="#ddf5eb" stroke="#177363" stroke-width="3"/>
-<g stroke="#29465c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="translate(0 -9)"><g transform="rotate(-18)"><rect x="-28" y="-18" width="56" height="36" rx="3" fill="#ffdfab"/><path d="M-19-18V18M19-18V18M-10-6H10M-10 3H5"/></g></g>
-<text y="61" font-size="23">종이팩</text>
-</g>
-<g text-anchor="middle">
-  <g fill="#a6400c"><text x="452" y="279" font-size="26">모서리 집기</text><text x="452" y="318" font-size="24" font-weight="normal">제자리에 남음</text></g>
-  <g fill="#126253"><text x="1124" y="279" font-size="26">양옆 잡기</text><text x="1124" y="318" font-size="24" font-weight="normal">원래 자리 비움</text></g>
-</g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="514" viewBox="0 0 1480 514" role="img" aria-labelledby="title desc">
+<title id="title">R043 자동 시험에서 종이팩을 다시 집기까지의 경과 시간</title>
+<desc id="desc">모서리 파지 후 원위치 잔류를 확인하고 야쿠르트, 과자봉지, 종이공을 처리한 다음 양옆 파지로 전환했다. 두 시도 모두 동작을 완료했고 두 번째에 원위치가 비었다. 목표 구역 안착은 별도의 확인이 필요하다.</desc>
+<!-- Source: R043, attempts 607 to 613. Each bar spans t_start to t of the attempt and then to t of the top-camera check. Times in seconds from run start. -->
+<rect width="1480" height="514" fill="#f8fafc"/>
+<g font-family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif" fill="#162d46">
+<text x="47" y="58" font-size="33" font-weight="700">R043  ·  종이팩 잔류 감지 후 파지 방식 전환</text>
+<g font-size="23" fill="#394f64"><rect x="1060" y="37" width="29" height="19" fill="#365d83"/><text x="1100" y="56">로봇 동작</text><rect x="1243" y="37" width="29" height="19" fill="#b2cedd"/><text x="1283" y="56">시각 재검증</text></g>
+<path d="M46 85H1434" stroke="#b5c6d4" stroke-width="2"/>
+
+<path d="M56.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="56.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">0</text>
+<path d="M284.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="284.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">30</text>
+<path d="M512.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="512.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">60</text>
+<path d="M740.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="740.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">90</text>
+<path d="M968.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="968.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">120</text>
+<path d="M1196.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="1196.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">150</text>
+<path d="M1424.0 164V232" stroke="#bdcedb" stroke-width="1.5"/>
+<text x="1424.0" y="264" text-anchor="middle" font-size="22" fill="#35506b" font-weight="500">180초</text>
+<g><title>607 요거트 컵 · 6.956 → 25.551 → 32.684 s</title>
+<rect x="108.9" y="175" width="141.3" height="44" fill="#365d83"/><rect x="250.2" y="175" width="54.2" height="44" fill="#b2cedd"/><path d="M108.9 174V220" stroke="white" stroke-width="3"/></g>
+<text x="206.6" y="149" text-anchor="middle" font-size="25" fill="#304968" font-weight="700">요거트 컵</text>
+<g><title>608 비닐봉지 · 32.703 → 49.559 → 56.328 s</title>
+<rect x="304.5" y="175" width="128.1" height="44" fill="#365d83"/><rect x="432.6" y="175" width="51.4" height="44" fill="#b2cedd"/><path d="M304.5 174V220" stroke="white" stroke-width="3"/></g>
+<text x="394.3" y="149" text-anchor="middle" font-size="25" fill="#304968" font-weight="700">비닐봉지</text>
+<g><title>609 종이팩 · 56.344 → 73.649 → 80.423 s</title>
+<rect x="484.2" y="175" width="131.5" height="44" fill="#365d83"/><rect x="615.7" y="175" width="51.5" height="44" fill="#b2cedd"/><path d="M484.2 174V220" stroke="white" stroke-width="3"/></g>
+<text x="575.7" y="149" text-anchor="middle" font-size="25" fill="#ae4219" font-weight="700">종이팩 ①</text>
+<rect x="485.2" y="172" width="181.0" height="50" fill="none" stroke="#ae4219" stroke-width="4"/>
+<g><title>610 야쿠르트 · 80.445 → 97.811 → 103.600 s</title>
+<rect x="667.4" y="175" width="132.0" height="44" fill="#365d83"/><rect x="799.4" y="175" width="44.0" height="44" fill="#b2cedd"/><path d="M667.4 174V220" stroke="white" stroke-width="3"/></g>
+<text x="755.4" y="149" text-anchor="middle" font-size="25" fill="#304968" font-weight="700">야쿠르트</text>
+<g><title>611 과자봉지 · 103.612 → 121.396 → 127.949 s</title>
+<rect x="843.5" y="175" width="135.2" height="44" fill="#365d83"/><rect x="978.6" y="175" width="49.8" height="44" fill="#b2cedd"/><path d="M843.5 174V220" stroke="white" stroke-width="3"/></g>
+<text x="935.9" y="149" text-anchor="middle" font-size="25" fill="#304968" font-weight="700">과자봉지</text>
+<g><title>612 종이공 · 127.962 → 145.205 → 150.882 s</title>
+<rect x="1028.5" y="175" width="131.0" height="44" fill="#365d83"/><rect x="1159.6" y="175" width="43.1" height="44" fill="#b2cedd"/><path d="M1028.5 174V220" stroke="white" stroke-width="3"/></g>
+<text x="1115.6" y="149" text-anchor="middle" font-size="25" fill="#304968" font-weight="700">종이공</text>
+<g><title>613 종이팩 · 150.896 → 167.757 → 175.472 s</title>
+<rect x="1202.8" y="175" width="128.1" height="44" fill="#365d83"/><rect x="1331.0" y="175" width="58.6" height="44" fill="#b2cedd"/><path d="M1202.8 174V220" stroke="white" stroke-width="3"/></g>
+<text x="1296.2" y="149" text-anchor="middle" font-size="25" fill="#006b64" font-weight="700">종이팩 ②</text>
+<rect x="1203.8" y="172" width="184.8" height="50" fill="none" stroke="#006b64" stroke-width="4"/>
+<path d="M46 294H1434" stroke="#bbcbd7" stroke-width="2"/>
+<path d="M739 320V447" stroke="#c9d6e1" stroke-width="2"/>
+<text x="48.0" y="349" text-anchor="start" font-size="29" fill="#ae4219" font-weight="700">①  모서리 파지</text>
+<text x="699.0" y="349" text-anchor="end" font-size="23" fill="#435b70" font-weight="500">파지 높이 2.6 cm</text>
+<text x="48.0" y="408" text-anchor="start" font-size="26" fill="#203951" font-weight="600">73.6초  동작 완료</text>
+<text x="322.0" y="408" text-anchor="middle" font-size="27" fill="#677e92" font-weight="500">→</text>
+<text x="371.0" y="408" text-anchor="start" font-size="26" fill="#ae4219" font-weight="700">80.4초  원위치 잔류</text>
+<text x="772.0" y="349" text-anchor="start" font-size="29" fill="#006b64" font-weight="700">②  양옆 파지</text>
+<text x="1423.0" y="349" text-anchor="end" font-size="23" fill="#435b70" font-weight="500">파지 높이 2.0 cm</text>
+<text x="772.0" y="408" text-anchor="start" font-size="26" fill="#203951" font-weight="600">167.8초  동작 완료</text>
+<text x="1046.0" y="408" text-anchor="middle" font-size="27" fill="#677e92" font-weight="500">→</text>
+<text x="1095.0" y="408" text-anchor="start" font-size="26" fill="#006b64" font-weight="700">175.5초  원위치 비움</text>
+<text x="48.0" y="484" text-anchor="start" font-size="23" fill="#435b70" font-weight="500">시험 시작 기준 경과 시간  ·  두 시도 사이에 다른 물체 3개 처리  ·  원위치 비움은 목표 구역 안착을 보장하지 않음</text>
+</g></svg>
