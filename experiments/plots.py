@@ -26,7 +26,7 @@ def overview(d):
     c=SVG('What remains after visual verification?',436)
     t=d['total']
     n=t['n']
-    c.text(36,76,f'December 2026   /   {n} autonomous sorting attempts   /   system labels')
+    c.text(36,76,f'Development trials   /   {n} autonomous sorting attempts   /   system labels')
     x=36
     for label,k,col in [('Accepted',t['success'],TEAL),('Reclassified',t['rejected'],AMBER),
                         ('No verdict',t['missing'],'#c7d2df'),('Motion failure',n-t['motion'],INK)]:
