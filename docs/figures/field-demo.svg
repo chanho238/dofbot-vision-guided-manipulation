@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1128" height="418" viewBox="0 0 1128 418" role="img" aria-labelledby="title desc">
 <title id="title">DOFBOT 실험 환경과 종이팩 분리배치</title>
-<desc id="desc">상단 RGB 카메라와 로봇팔을 설치한 작업대 사진 및 종이팩을 집어 옮기는 실기 영상 3배속 재생</desc>
+<desc id="desc">상단 RGB 카메라와 로봇팔을 설치한 작업대 사진 및 종이팩을 집어 옮기는 실기 영상</desc>
 <rect width="1128" height="418" fill="#102637"/>
 <image width="480" height="360" xlink:href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAIcAtADASIAAhEBAxEB/8QAHAAAAAcBAQAAAAAAAAAAAAAAAAECAwQFBgcI/8QAThAAAgEDAgQDBQUEBwYFAwIHAQIDAAQRBSEGEjFBE1FhByJxgZEUMkKhsSNSwdEVM2JyguHwCBYkQ1OSRGOisvElwtImNBdGVHODhOL/xAAbAQADAQEBAQEAAAAAAAAAAAAAAQIDBAUGB//EADIRAAICAgEDAgMHAwUBAAAAAAABAhEDITEEEkEiUQUTMmGBkaGx0fAzQnEUI1LB4fH/2gAMAwEAAhEDEQA/ANHGuQxyfhR4ySBuaIE/PGN6WnfOMVwHWNqSoGCT/Cncc6c3QimyirzcpwW3p1MjCkimhDRBO/egMkE4APc+dOuAF7ddqQmCpGPe8wdqVDDA6H8qUrbEUkA8rHOMdqLPKM5HSmAbkE9aHzpOBjHbzow3KSMfSgAFcA+vlQPTFHk7ntRE5JpAJ6A9c5FHZtyl4Sfubgeanp/EfKjwOU96Z5/CmSQ5x9xvgen54+tNCZPIKjYg5ptmB23pwYxvim2AO2TtViGCh3Owpp1KnzqU6MWO/wAqYKDqdx6UANEDGNqQ6gE7g+lOhR/l5UgnfakUNhfdINMzLtipBXfNNTrsTmkBV3K7momMZrZWPs71vWtMTUbIWrxyFgsbS8rkA4zuMfnVDq3DWr6Hn+kdNubZM4DsuUP+IZH50+18iUlwUV4uE+dCyzyuPhS7tf2ZYHI8+tNW
 J99qUvpLhyIvyA+PSqt3x3qx1RwpBJAGMk1kNT1JrgmK3JCdC3n8KI8A+RWpaplzDb7t3byqLbWx+8+d/wA6TbxKm+MmpSPjtTKSH1KRIMDLeXShjJyxBPxpoEFiWbJpxCZDyqML50hpWTOHpMam6DcPE6k+o3H6VeSqGRwe6n9Ko9OK297C39rH12/jV5nffyxXn9UvUmduB6aMlbjluNttjUzmKg75J7mo6ArcNjruKckyPvV2Y1o5snIh26k70Uah2BIpuR/Pr5U/ZqWJZv8A4rThGaLCGCNY84HqaegjdcsmYx5jalWsJkILdB0FTJOXkPNso3zWDfubRXsVlrr1/GzAzeKoPRxmreHXiqoZ4gCwz7h/nWYVgtwyHY56HrVmsTKM9/0rD5EG9o1WRpaZoodYspMAy8hPZxipaskgyjBh6GsjyFzk0TXBhbEbkN5g4rOXSJ/Sy45nWzUS+6fSk8qyDcDFUMGp3exeQsnkwzmpi62kTcrx83qtYS6aa4NFliw7qyiWXKKUPmhxTttd3tnl0uWkRRkpJvn50GnW4AkQMAfMU1OeW2lP9k/pSjknB1Y3jhJbRnr24m1K8Mj+9I52UdvQVZW1qLaPkG7Hdj5nyqLZSwwF3kYK3QMQcAfHpU6GVZBmMrID3Rg2PpXoRvlnM64QPDMmRvv3qnu7blnYKeY1ezTJBFyoTzmoQh5YpXO7FST6Cri/JEvZFRAPeq24chMlw8nXf+NVluNs47VpOG4eSEv3rL3KfAjie4wiRDqxz8hWfSPlyzdKutRjN5fNke6nu5qFcxZbkA90fma6IaiZONkSNWc75walhAFOcetHDAy570+lqzE5FX3E9hEijwTgYzRTMN8nAFT2tuRCagywFmII2G5oUrDtor2jDAnG7fkK13AFiFee4x1IUbdhWXTLyEImRnGa6JwnaeDp6tjBbess8vTRWOJo
@@ -685,6 +685,5 @@ VFvNwKT5kYS//HdxHjDX1HmRC05b50T6milSWaR85U+NPsS/viIOFuhsR6RwyZzPgbZw2ZlM0a0vr87j
 <g font-family="Arial, sans-serif" font-size="21" fill="#F8FAFC" font-weight="bold">
 <text x="22" y="396"><tspan fill="#67E8C9">01</tspan>　Experimental setup</text>
 <text x="510" y="396"><tspan fill="#67E8C9">02</tspan>　Picking and placing a paper carton</text>
-<text x="1106" y="396" text-anchor="end" fill="#67E8C9">3× speed</text>
 </g>
 </svg>
